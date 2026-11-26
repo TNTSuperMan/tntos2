@@ -44,11 +44,8 @@ extern "sysv64" fn _start(options: *const shared::KernelEntrypointOptions) -> ! 
     }
 
     {
-        let mut screen = SCREEN.lock();
-        let width = screen.width();
-        let height = screen.height();
-
-        screen.draw_rect(0, 0, width, height, Color::WHITE);
+        let screen = SCREEN.get().unwrap();
+        screen.draw_rect(0, 0, screen.width, screen.height, Color::WHITE);
     }
 
     let stack_pointer = unsafe { core::ptr::addr_of!(KERNEL_STACK.0) }.addr() + size_of::<Stack>();
@@ -70,12 +67,11 @@ extern "sysv64" fn main() -> ! {
     interrupt::init();
     memory::init();
 
-    let (width, height, format) = {
-        let screen = SCREEN.lock();
-        (screen.width(), screen.height(), screen.format())
-    };
+    let screen = SCREEN.get().unwrap();
+    let width = screen.width;
+    let height = screen.height;
 
-    println!("screen: {width}x{height} {format:?}");
+    println!("screen: {width}x{height} {:?}", screen.pixel_format);
 
     for device in DEVICES.get().unwrap().as_slice().iter() {
         println!("{device:?}");
@@ -91,9 +87,7 @@ extern "sysv64" fn main() -> ! {
                 xhc::InputEvent::Mouse { dx, dy, .. } => {
                     mx = mx.wrapping_add(dx as i32).max(0).min(width as i32);
                     my = my.wrapping_add(dy as i32).max(0).min(height as i32);
-                    SCREEN
-                        .lock()
-                        .draw_rect(mx as u32, my as u32, 10, 10, Color::BLUE);
+                    screen.draw_rect(mx as u32, my as u32, 10, 10, Color::BLUE);
                 }
                 xhc::InputEvent::Key {
                     usage,

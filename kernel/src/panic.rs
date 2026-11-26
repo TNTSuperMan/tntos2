@@ -7,10 +7,8 @@ use crate::{
 
 #[panic_handler]
 fn on_panic(info: &core::panic::PanicInfo) -> ! {
-    SCREEN.try_lock().map(|mut screen| {
-        let width = screen.width();
-        let height = screen.height();
-        screen.draw_rect(0, 0, width, height, Color::BLUE);
+    SCREEN.get().map(|screen| {
+        screen.draw_rect(0, 0, screen.width, screen.height, Color::BLUE);
 
         let _ = screen
             .str_writer(50, 50, Color::WHITE)

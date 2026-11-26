@@ -22,34 +22,25 @@ impl Color {
     }
 }
 
-pub static SCREEN: spin::Mutex<Screen> = spin::Mutex::new(Screen::uninit());
+pub static SCREEN: spin::Once<Screen> = spin::Once::new();
 
 static FONT: &'static [u8; 16 * 128] = include_bytes!("../../font.bin");
 
 pub unsafe fn assume_init_screen(options: shared::FrameBufferOptions) {
-    *SCREEN.lock() = unsafe { Screen::from_options(options) };
+    SCREEN.call_once(move || unsafe { Screen::from_options(options) });
 }
 
 pub struct Screen {
-    buffer: *mut u8,
-    width: u32,
-    height: u32,
-    pixels_per_scanline: u32,
-    pixel_format: shared::PixelFormat,
+    pub buffer: *mut u8,
+    pub width: u32,
+    pub height: u32,
+    pub pixels_per_scanline: u32,
+    pub pixel_format: shared::PixelFormat,
 }
-unsafe impl Send for Screen {
-    // SAFETY: 生ポインタbufferは基本的に永続的に生存し、どのCPUコアから操作しても同じであるため基本的に安全
-}
+// どうせマルチコアで動かさないしGOPのバッファは雑に扱ってもええでしょ(は？)
+unsafe impl Send for Screen {}
+unsafe impl Sync for Screen {}
 impl Screen {
-    pub const fn uninit() -> Self {
-        Self {
-            buffer: core::ptr::dangling_mut(),
-            width: 0,
-            height: 0,
-            pixels_per_scanline: 0,
-            pixel_format: shared::PixelFormat::Rgb,
-        }
-    }
     pub unsafe fn from_options(options: shared::FrameBufferOptions) -> Self {
         Self {
             buffer: options.frame_buffer,
@@ -59,16 +50,7 @@ impl Screen {
             pixel_format: options.pixel_format,
         }
     }
-    pub fn width(&self) -> u32 {
-        self.width
-    }
-    pub fn height(&self) -> u32 {
-        self.height
-    }
-    pub fn format(&self) -> shared::PixelFormat {
-        self.pixel_format
-    }
-    pub fn draw_pixel(&mut self, x: u32, y: u32, color: Color) {
+    pub fn draw_pixel(&self, x: u32, y: u32, color: Color) {
         if x >= self.width {
             return;
         }
@@ -87,14 +69,14 @@ impl Screen {
             }
         }
     }
-    pub fn draw_rect(&mut self, x: u32, y: u32, width: u32, height: u32, color: Color) {
+    pub fn draw_rect(&self, x: u32, y: u32, width: u32, height: u32, color: Color) {
         for xi in x..(x + width) {
             for yi in y..(y + height) {
                 self.draw_pixel(xi, yi, color);
             }
         }
     }
-    pub fn draw_ascii(&mut self, x: u32, y: u32, color: Color, c: char) {
+    pub fn draw_ascii(&self, x: u32, y: u32, color: Color, c: char) {
         if c.is_ascii() {
             let idx = (c as usize) * 16;
             for (yi, line) in FONT[idx..(idx + 16)].iter().enumerate() {
@@ -106,7 +88,7 @@ impl Screen {
             }
         }
     }
-    pub fn str_writer(&mut self, x: u32, y: u32, color: Color) -> ScrWriter<'_> {
+    pub fn str_writer(&self, x: u32, y: u32, color: Color) -> ScrWriter<'_> {
         ScrWriter {
             screen: self,
             x,
@@ -118,7 +100,7 @@ impl Screen {
 }
 
 pub struct ScrWriter<'a> {
-    screen: &'a mut Screen,
+    screen: &'a Screen,
     x: u32,
     xi: u32,
     yi: u32,
