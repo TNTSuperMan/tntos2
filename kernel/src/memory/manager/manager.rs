@@ -2,17 +2,16 @@ use core::ops::{Range, RangeInclusive};
 
 pub const BYTES_PER_FRAME: usize = 4096;
 
-type Frame = [u8; BYTES_PER_FRAME];
-
 #[derive(Clone, PartialEq, Eq)]
 pub struct Frames(RangeInclusive<usize>);
 impl Frames {
     pub fn as_ptr(&self) -> *const u8 {
         core::ptr::without_provenance(*self.0.start())
     }
-    pub fn as_slice_ptr(&self) -> *const [u8] {
-        core::ptr::slice_from_raw_parts(self.as_ptr(), self.bytes_len())
-    }
+    // いつか使うかも☆
+    // pub fn as_slice_ptr(&self) -> *const [u8] {
+    //     core::ptr::slice_from_raw_parts(self.as_ptr(), self.bytes_len())
+    // }
     pub fn pages_len(&self) -> usize {
         self.0.clone().count()
     }
@@ -90,6 +89,7 @@ impl MemoryManager {
             return Some(Frames(curr_frame..=(curr_frame + len - 1)));
         }
     }
+    #[allow(unused)]
     pub fn free(&mut self, frames: Frames) -> Result<(), ()> {
         for i in frames.0 {
             if self.is_allocated(i) {

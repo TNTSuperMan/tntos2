@@ -90,10 +90,7 @@ extern "sysv64" fn main() -> ! {
                     screen.draw_rect(mx as u32, my as u32, 10, 10, Color::BLUE);
                 }
                 xhc::InputEvent::Key {
-                    usage,
-                    pressed,
-                    character,
-                    modifiers,
+                    pressed, character, ..
                 } => {
                     if pressed && let Some(c) = character {
                         print!("{c}");

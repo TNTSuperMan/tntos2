@@ -28,6 +28,7 @@ pub fn io_in(addr: u16) -> u32 {
     data
 }
 
+/*
 pub fn get_cs() -> u16 {
     let mut data: u16 = 0;
     unsafe {
@@ -38,6 +39,7 @@ pub fn get_cs() -> u16 {
     }
     data
 }
+*/
 
 #[repr(C, packed)]
 pub struct LidtField {

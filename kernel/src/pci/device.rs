@@ -51,6 +51,7 @@ impl core::fmt::Debug for Device {
         )
     }
 }
+#[allow(unused)]
 impl Device {
     pub fn new(bus: u8, device: u8, func: u8) -> Self {
         Self { bus, device, func }

@@ -50,6 +50,7 @@ fn read_blocks(
     })
 }
 
+#[allow(unused)]
 pub fn read_volume() -> uefi::Result<&'static [u8]> {
     let mut block_io = open_blockio()?;
     let (volume_bytes, media_id) = {

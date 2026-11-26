@@ -31,13 +31,13 @@ impl Descriptor {
 
 #[repr(u8)]
 pub enum DescriptorType {
-    UpperuBytes = 0,
-    LDT = 2,
-    TSSAvailable = 9,
-    TSSBusy = 11,
-    CallGate = 12,
+    // UpperuBytes = 0,
+    // LDT = 2,
+    // TSSAvailable = 9,
+    // TSSBusy = 11,
+    // CallGate = 12,
     InterruptGate = 14,
-    TrapGate = 15,
+    // TrapGate = 15,
 }
 
 pub fn make_attr(typ: DescriptorType, privilege_lv: u8, present: bool, ist: u8) -> u16 {
