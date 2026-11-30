@@ -33,15 +33,14 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
         memory_map,
         image,
         table,
-        ..
     } = options.clone();
 
     unsafe {
         screen::assume_init_screen(frame_buffer);
         uefi::boot::set_image_handle(image);
         uefi::table::set_system_table(table.as_ptr());
-        memory::uefi_mmap::init(memory_map);
     }
+    memory::uefi_mmap::init(memory_map);
 
     SCREEN.draw_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
 

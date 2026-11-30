@@ -7,7 +7,6 @@ pub type KernelEntryPoint = extern "sysv64" fn(&KernelEntrypointOptions) -> !;
 pub struct KernelEntrypointOptions {
     pub frame_buffer: FrameBufferOptions,
     pub memory_map: MemoryMap,
-    pub volume_image: VolumeImage,
 
     pub image: uefi::Handle,
     pub table: core::ptr::NonNull<uefi_raw::table::system::SystemTable>,
@@ -18,14 +17,11 @@ impl core::fmt::Debug for KernelEntrypointOptions {
             f,
             "KEntryOpt
 frame: #{:>016X} {}x{}
-volume: #{:>016X} {}
 image: #{:>016X}
 table: #{:>016X}",
             self.frame_buffer.frame_buffer.addr(),
             self.frame_buffer.horizontal_resolution,
             self.frame_buffer.vertical_resolution,
-            self.volume_image.ptr.addr(),
-            self.volume_image.len,
             self.image.as_ptr().addr(),
             self.table.addr(),
         )
@@ -52,8 +48,7 @@ pub enum PixelFormat {
 #[repr(C)]
 #[derive(Clone)]
 pub struct MemoryMap {
-    pub ptr: *const u8,
-    pub len: usize,
+    pub buffer: Slice<'static, u8>,
 
     pub map_size: usize,
     pub desc_size: usize,
@@ -63,7 +58,24 @@ pub struct MemoryMap {
 
 #[repr(C)]
 #[derive(Clone)]
-pub struct VolumeImage {
-    pub ptr: *const u8,
-    pub len: usize,
+pub struct Slice<'a, T> {
+    ptr: *const T,
+    len: usize,
+    _slice: core::marker::PhantomData<&'a [T]>,
+}
+impl<'a, T> Slice<'a, T> {
+    pub fn new(slice: &'a [T]) -> Self {
+        Self {
+            ptr: slice.as_ptr(),
+            len: slice.len(),
+            _slice: core::marker::PhantomData,
+        }
+    }
+    pub fn as_slice(&self) -> &'a [T] {
+        unsafe {
+            // SAFETY:　この構造体の値を構築するのはSlice::newのみ
+            // Slice::newは有効なスライスのポインタ・長さで構築するため安全
+            core::slice::from_raw_parts(self.ptr, self.len)
+        }
+    }
 }
