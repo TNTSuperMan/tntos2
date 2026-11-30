@@ -3,11 +3,12 @@ use core::fmt::Write;
 use crate::{
     asm::stop,
     screen::{Color, SCREEN},
+    utils::sync::Once,
 };
 
 #[panic_handler]
 fn on_panic(info: &core::panic::PanicInfo) -> ! {
-    SCREEN.try_get().map(|screen| {
+    Once::try_get(&SCREEN).map(|screen| {
         screen.draw_rect(0, 0, screen.width, screen.height, Color::BLUE);
 
         let _ = screen

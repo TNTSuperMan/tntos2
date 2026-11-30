@@ -13,16 +13,16 @@ impl<T> Once<T> {
             cell: OnceCell::new(),
         }
     }
-    pub fn try_init(&self, value: T) -> Result<(), T> {
-        self.cell.set(value)
+    pub fn try_init(this: &Once<T>, value: T) -> Result<(), T> {
+        this.cell.set(value)
     }
-    pub fn try_get(&self) -> Option<&T> {
-        self.cell.get()
+    pub fn try_get(this: &Once<T>) -> Option<&T> {
+        this.cell.get()
     }
 }
 impl<T> Deref for Once<T> {
     type Target = T;
     fn deref(&self) -> &T {
-        self.try_get().expect("attempt to get uninit Once<T>")
+        Once::try_get(self).expect("attempt to get uninit Once<T>")
     }
 }

@@ -30,8 +30,7 @@ static FONT: &'static [u8; 16 * 128] = include_bytes!("../../font.bin");
 
 pub unsafe fn assume_init_screen(options: shared::FrameBufferOptions) {
     let screen = unsafe { Screen::from_options(options) };
-    SCREEN
-        .try_init(screen)
+    Once::try_init(&SCREEN, screen)
         .map_err(|_| ())
         .expect("already screen initialized");
 }
