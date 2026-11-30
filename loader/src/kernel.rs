@@ -178,10 +178,7 @@ unsafe fn copy_load_segments(elf: &[u8]) {
     }
 }
 
-pub fn load_kernel(
-    rootdir: &mut Directory,
-) -> Result<impl FnOnce(shared::KernelEntrypointOptions) -> core::convert::Infallible, &'static str>
-{
+pub fn load_kernel(rootdir: &mut Directory) -> Result<shared::KernelEntryPoint, &'static str> {
     let kernel_file = rootdir
         .open(
             uefi::CStr16::from_str_with_buf("\\kernel.elf", &mut [0; 12])
@@ -216,11 +213,8 @@ pub fn load_kernel(
 
     unsafe { copy_load_segments(kernel_slice) };
 
-    Ok(move |options| {
-        // MEMO: エントリポイントの関数が終了しないため、optionsはdropしない
-        // そのためこのアドレス渡しによるUse-after-Freeは起こり得ない
-        // 関数呼び出しの安全性についてはしらん
-        let fn_ptr: shared::KernelEntryPoint = unsafe { core::mem::transmute(entrypoint) };
-        (fn_ptr)(&options)
+    Ok(unsafe {
+        // usize → extern "sysv64" fnの変換はこれで合ってるはず
+        core::mem::transmute(entrypoint)
     })
 }

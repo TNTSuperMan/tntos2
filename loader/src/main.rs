@@ -56,7 +56,7 @@ fn main() -> Result<core::convert::Infallible, &'static str> {
         table: uefi::table::system_table_raw().unwrap(),
     };
 
-    entry(options)
+    entry(&options)
 }
 
 #[uefi::entry]
