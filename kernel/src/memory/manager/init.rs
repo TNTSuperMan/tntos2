@@ -18,11 +18,9 @@ pub fn init() {
     let mut memory_manager = MemoryManager::ZEROED;
     memory_manager.range = 0..MemoryManager::FRAME_COUNT;
 
-    let memory_map = MEMORY_MAP.get().unwrap();
-
     let mut available_end = 0u64;
 
-    for desc in memory_map.entries() {
+    for desc in MEMORY_MAP.entries() {
         if available_end < desc.phys_start {
             memory_manager.mark_allocated(
                 into_frame(available_end),

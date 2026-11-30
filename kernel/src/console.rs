@@ -1,6 +1,6 @@
 use core::fmt;
 
-use crate::screen::{self, SCREEN, Screen};
+use crate::screen::{self, SCREEN};
 
 const CONSOLE_PADDING: u32 = 8;
 const CONSOLE_FORE: screen::Color = screen::Color::BLACK;
@@ -10,25 +10,23 @@ static CURSOR_POS: spin::Mutex<(u32, u32)> = spin::Mutex::new((CONSOLE_PADDING, 
 
 pub struct ConsoleLock<'lock> {
     cursor: spin::MutexGuard<'lock, (u32, u32)>,
-    screen: &'lock Screen,
 }
 impl<'lock> ConsoleLock<'lock> {
     pub fn lock() -> ConsoleLock<'static> {
         ConsoleLock {
             cursor: CURSOR_POS.lock(),
-            screen: SCREEN.get().unwrap(),
         }
     }
     pub fn next_line(&mut self) {
         self.cursor.0 = CONSOLE_PADDING;
         self.cursor.1 += 16;
-        if self.cursor.1 > self.screen.height - CONSOLE_PADDING - 16 {
+        if self.cursor.1 > SCREEN.height - CONSOLE_PADDING - 16 {
             self.cursor.1 = CONSOLE_PADDING;
         }
-        self.screen.draw_rect(
+        SCREEN.draw_rect(
             CONSOLE_PADDING,
             self.cursor.1,
-            self.screen.width - CONSOLE_PADDING * 2,
+            SCREEN.width - CONSOLE_PADDING * 2,
             32,
             CONSOLE_BACK,
         );
@@ -43,7 +41,7 @@ impl<'lock> fmt::Write for ConsoleLock<'lock> {
     }
     fn write_char(&mut self, c: char) -> fmt::Result {
         if !c.is_whitespace() {
-            self.screen.draw_ascii(
+            SCREEN.draw_ascii(
                 self.cursor.0,
                 self.cursor.1,
                 CONSOLE_FORE,
@@ -54,7 +52,7 @@ impl<'lock> fmt::Write for ConsoleLock<'lock> {
             self.next_line();
         } else {
             self.cursor.0 += 8;
-            if self.cursor.0 > self.screen.width - CONSOLE_PADDING - 8 {
+            if self.cursor.0 > SCREEN.width - CONSOLE_PADDING - 8 {
                 self.next_line();
             }
         }

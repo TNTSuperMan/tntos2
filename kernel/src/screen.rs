@@ -1,3 +1,5 @@
+use crate::utils::sync::Once;
+
 #[derive(Clone, Copy)]
 pub struct Color {
     pub r: u8,
@@ -22,12 +24,16 @@ impl Color {
     }
 }
 
-pub static SCREEN: spin::Once<Screen> = spin::Once::new();
+pub static SCREEN: Once<Screen> = Once::new();
 
 static FONT: &'static [u8; 16 * 128] = include_bytes!("../../font.bin");
 
 pub unsafe fn assume_init_screen(options: shared::FrameBufferOptions) {
-    SCREEN.call_once(move || unsafe { Screen::from_options(options) });
+    let screen = unsafe { Screen::from_options(options) };
+    SCREEN
+        .try_init(screen)
+        .map_err(|_| ())
+        .expect("already screen initialized");
 }
 
 pub struct Screen {

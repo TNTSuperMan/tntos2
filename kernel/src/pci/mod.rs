@@ -3,12 +3,12 @@ mod scan;
 
 use core::ops::ControlFlow;
 
-use crate::utils::vecarr::VecArr;
+use crate::utils::{sync::Once, vecarr::VecArr};
 
 pub use device::Device;
-pub static DEVICES: spin::Once<VecArr<Device, 32>> = spin::Once::new();
+pub static DEVICES: Once<VecArr<Device, 32>> = Once::new();
 pub fn init() {
-    DEVICES.try_call_once::<_, core::convert::Infallible>(|| {
+    let devices = {
         let mut devices = VecArr::new(|_| Device::new(0, 0, 0));
 
         let _ = scan::scan_all_bus(|device| {
@@ -18,7 +18,11 @@ pub fn init() {
                 ControlFlow::Continue(())
             }
         });
+        devices
+    };
 
-        Ok(devices)
-    });
+    DEVICES
+        .try_init(devices)
+        .map_err(|_| ())
+        .expect("pci devices already initialized")
 }
