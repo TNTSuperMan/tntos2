@@ -5,16 +5,13 @@ MikanOSを参考にしながらRustでOS作ります
 
 ## progress
 ブートローダーは大体完成(MikanOSのブートローダーと同等の感じ)
-カーネルは開発中です。xHCIとUSB HID boot protocolのマウス/キーボード入力に対応しています
-パニックハンドラ、画面描画、基本的なUSB入力があります
-
-USB入力はポーリング式です。カーネル内から `xhc::try_read_input()` を呼ぶと、
-`InputEvent::Key` または `InputEvent::Mouse` を取得できます。
+カーネルは開発中です。現時点ではMikanOS本で言う6~8章を適当にやってます
+xHCIとポーリング式USBマウスとキーボードはAIにやらせました
 
 ## 環境構築とか
-まずRust入れてください  
-MSRVは知りませんとりあえず1.99.1使ってます  
-入れないといけないターゲットは以下です`rustup target add ...`で追加
+まずnightlyのRust入れてください(unstable feature使ってます)  
+私はとりあえず1.102.0-nightly (5df8c02af 2026-11-16)使ってます  
+入れないといけないターゲットは以下です(`rustup target add ...`で追加)
 - x86_64-unknown-uefi
 - x86_64-unknown-none
 
@@ -27,6 +24,8 @@ MSRVは知りませんとりあえず1.99.1使ってます
 vscodeの設定ファイルは無いです、zedの設定ファイルだけ入ってます
 
 ## 著作権表記とか
+- 参考書籍: ゼロからのOS自作入門
 - 参考: [uchan-nos/mikanos](https://github.com/uchan-nos/MikanOS) - Apache-2.0ライセンス
-- 利用ライブラリ: [rust-osdev/uefi-rs](https://github.com/rust-osdev/uefi-rs) - MITライセンス / Apache-2.0ライセンス
 - フォント: [東雲フォント](http://openlab.ring.gr.jp/efont/shinonome/) - Public Domain
+### 利用ライブラリ
+Cargo.lock見てください
