@@ -7,7 +7,7 @@ use crate::{
 mod descriptor;
 
 pub fn init() {
-    let idt = IDT.as_ptr().cast_mut();
+    let idt: *mut Descriptor = (&raw mut IDT).cast();
     {
         fn addc<const ID: u8>(idt: *mut Descriptor) {
             unsafe {

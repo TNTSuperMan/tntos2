@@ -47,4 +47,4 @@ pub fn make_attr(typ: DescriptorType, privilege_lv: u8, present: bool, ist: u8) 
         | if present { 0b1000000000000000 } else { 0 }
 }
 
-pub static IDT: [Descriptor; 256] = [Descriptor::ZEROED; 256];
+pub static mut IDT: [Descriptor; 256] = [Descriptor::ZEROED; 256];

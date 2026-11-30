@@ -22,7 +22,7 @@ mod utils;
 pub mod xhc;
 
 // mainに直接置いてるとキモいので然るべきときが来たら別の場所に移動してください
-#[repr(align(16))]
+#[repr(C, align(16))]
 struct Stack([u8; 1048576]);
 static mut KERNEL_STACK: Stack = Stack([0; 1048576]);
 
@@ -45,7 +45,7 @@ extern "sysv64" fn _start(options: *const shared::KernelEntrypointOptions) -> ! 
 
     SCREEN.draw_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
 
-    let stack_pointer = unsafe { core::ptr::addr_of!(KERNEL_STACK.0) }.addr() + size_of::<Stack>();
+    let stack_pointer = (&raw const KERNEL_STACK).addr() + size_of::<Stack>();
 
     unsafe {
         core::arch::asm!(
