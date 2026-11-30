@@ -9,7 +9,7 @@ const GDT_SIZE: usize = 3;
 static mut GDT: [SegmentDescriptor; GDT_SIZE] = [SegmentDescriptor::ZERO; GDT_SIZE];
 
 pub fn init() {
-    let gdt = core::ptr::addr_of!(GDT).cast_mut();
+    let gdt = &raw mut GDT;
 
     unsafe {
         gdt.write([

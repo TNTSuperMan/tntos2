@@ -27,14 +27,14 @@ struct Stack([u8; 1048576]);
 static mut KERNEL_STACK: Stack = Stack([0; 1048576]);
 
 #[unsafe(no_mangle)]
-extern "sysv64" fn _start(options: *const shared::KernelEntrypointOptions) -> ! {
+extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
     let shared::KernelEntrypointOptions {
         frame_buffer,
         memory_map,
         image,
         table,
         ..
-    } = unsafe { options.read() };
+    } = options.clone();
 
     unsafe {
         screen::assume_init_screen(frame_buffer);
@@ -53,8 +53,8 @@ extern "sysv64" fn _start(options: *const shared::KernelEntrypointOptions) -> ! 
             call main",
             in(reg) stack_pointer
         );
-        core::hint::unreachable_unchecked();
     }
+    unreachable!()
 }
 
 #[unsafe(no_mangle)]

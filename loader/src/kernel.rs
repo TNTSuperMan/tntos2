@@ -221,6 +221,6 @@ pub fn load_kernel(
         // そのためこのアドレス渡しによるUse-after-Freeは起こり得ない
         // 関数呼び出しの安全性についてはしらん
         let fn_ptr: shared::KernelEntryPoint = unsafe { core::mem::transmute(entrypoint) };
-        (fn_ptr)(core::ptr::addr_of!(options))
+        (fn_ptr)(&options)
     })
 }

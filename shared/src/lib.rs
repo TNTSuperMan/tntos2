@@ -1,8 +1,9 @@
 #![no_std]
 
-pub type KernelEntryPoint = extern "sysv64" fn(*const KernelEntrypointOptions) -> !;
+pub type KernelEntryPoint = extern "sysv64" fn(&KernelEntrypointOptions) -> !;
 
 #[repr(C)]
+#[derive(Clone)]
 pub struct KernelEntrypointOptions {
     pub frame_buffer: FrameBufferOptions,
     pub memory_map: MemoryMap,
@@ -49,6 +50,7 @@ pub enum PixelFormat {
 }
 
 #[repr(C)]
+#[derive(Clone)]
 pub struct MemoryMap {
     pub ptr: *const u8,
     pub len: usize,
@@ -60,6 +62,7 @@ pub struct MemoryMap {
 }
 
 #[repr(C)]
+#[derive(Clone)]
 pub struct VolumeImage {
     pub ptr: *const u8,
     pub len: usize,

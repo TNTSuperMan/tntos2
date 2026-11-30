@@ -47,7 +47,7 @@ pub struct LidtField {
     pub offset: u64,
 }
 pub fn load_idt(field: &LidtField) {
-    let addr = core::ptr::addr_of!(*field);
+    let addr = &raw const *field;
 
     unsafe {
         core::arch::asm!(
@@ -63,7 +63,7 @@ pub struct LgdtField {
     pub offset: u64,
 }
 pub fn load_gdt(field: &LgdtField) {
-    let addr = core::ptr::addr_of!(*field);
+    let addr = &raw const *field;
 
     unsafe {
         core::arch::asm!(

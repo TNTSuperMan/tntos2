@@ -25,7 +25,7 @@ pub fn setup_identity_page_table() {
     page_table.pml4[0] = (page_table.pdp.as_ptr().addr() as u64) | 0x003;
     for i_pdpt in 0..PAGE_DIR_COUNT {
         page_table.pdp[i_pdpt] =
-            unsafe { page_table.page_directory.as_ptr().add(i_pdpt) }.addr() as u64 | 0x003;
+            (page_table.page_directory.as_ptr().addr() + i_pdpt * P4K) as u64 | 0x003;
         for i_pd in 0..512 {
             page_table.page_directory[i_pdpt][i_pd] = (i_pdpt * P1G + i_pd * P2M | 0x083) as u64;
         }
