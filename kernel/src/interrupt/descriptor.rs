@@ -9,7 +9,7 @@ pub struct Descriptor {
     _reserved: u32,
 }
 impl Descriptor {
-    const ZEROED: Self = Self {
+    pub const ZEROED: Self = Self {
         offset_low: 0,
         segment_selector: 0,
         attribute: 0,
@@ -46,5 +46,3 @@ pub fn make_attr(typ: DescriptorType, privilege_lv: u8, present: bool, ist: u8) 
         | (privilege_lv as u16) << 12
         | if present { 0b1000000000000000 } else { 0 }
 }
-
-pub static mut IDT: [Descriptor; 256] = [Descriptor::ZEROED; 256];

@@ -42,22 +42,6 @@ pub fn get_cs() -> u16 {
 */
 
 #[repr(C, packed)]
-pub struct LidtField {
-    pub limit: u16,
-    pub offset: u64,
-}
-pub fn load_idt(field: &LidtField) {
-    let addr = &raw const *field;
-
-    unsafe {
-        core::arch::asm!(
-            "lidt [rax]",
-            in("rax") addr,
-        );
-    }
-}
-
-#[repr(C, packed)]
 pub struct LgdtField {
     pub limit: u16,
     pub offset: u64,
