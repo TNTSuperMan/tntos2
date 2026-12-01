@@ -26,7 +26,7 @@ pub struct Mutex<T> {
     locked: AtomicBool,
     cell: UnsafeCell<T>,
 }
-unsafe impl<T> Sync for Mutex<T> {}
+unsafe impl<T: Send> Sync for Mutex<T> {}
 impl<T> Mutex<T> {
     pub const fn new(value: T) -> Self {
         Self {
