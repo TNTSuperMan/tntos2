@@ -1,26 +1,23 @@
-use crate::{
-    asm::{LgdtField, load_gdt},
-    memory::segment::descriptor::{DescriptorType, SegmentDescriptor},
+use crate::memory::segment::{
+    descriptor::{DescriptorType, SegmentDescriptor},
+    table::Gdt,
 };
 
 mod descriptor;
+mod table;
 
-const GDT_SIZE: usize = 3;
-static mut GDT: [SegmentDescriptor; GDT_SIZE] = [SegmentDescriptor::ZERO; GDT_SIZE];
+static GDT: Gdt = Gdt::new();
 
 pub fn init() {
-    let gdt = &raw mut GDT;
+    GDT.write(0, SegmentDescriptor::ZERO);
+    GDT.write(
+        1,
+        SegmentDescriptor::new(DescriptorType::ExecuteRead, 0, 0, 0xFFFFF, true),
+    );
+    GDT.write(
+        2,
+        SegmentDescriptor::new(DescriptorType::ReadWrite, 0, 0, 0xFFFFF, false),
+    );
 
-    unsafe {
-        gdt.write([
-            SegmentDescriptor::ZERO,
-            SegmentDescriptor::new(DescriptorType::ExecuteRead, 0, 0, 0xFFFFF, true),
-            SegmentDescriptor::new(DescriptorType::ReadWrite, 0, 0, 0xFFFFF, false),
-        ]);
-    }
-
-    load_gdt(&LgdtField {
-        limit: (size_of::<SegmentDescriptor>() * GDT_SIZE - 1) as u16,
-        offset: gdt.addr() as u64,
-    });
+    GDT.load();
 }

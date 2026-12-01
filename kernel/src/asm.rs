@@ -41,22 +41,6 @@ pub fn get_cs() -> u16 {
 }
 */
 
-#[repr(C, packed)]
-pub struct LgdtField {
-    pub limit: u16,
-    pub offset: u64,
-}
-pub fn load_gdt(field: &LgdtField) {
-    let addr = &raw const *field;
-
-    unsafe {
-        core::arch::asm!(
-            "lgdt [rax]",
-            in("rax") addr,
-        );
-    }
-}
-
 pub fn set_ds_all(value: u16) {
     unsafe {
         core::arch::asm!(
