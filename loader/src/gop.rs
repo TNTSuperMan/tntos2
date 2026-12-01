@@ -6,11 +6,12 @@ use uefi::{
 pub fn open_gop() -> uefi::Result<boot::ScopedProtocol<GraphicsOutput>> {
     let gop_handles =
         boot::locate_handle_buffer(boot::SearchType::ByProtocol(&GraphicsOutput::GUID))?;
+    let gop_handle = gop_handles.first().ok_or(uefi::Status::NOT_FOUND)?;
 
     let gop = unsafe {
         boot::open_protocol::<GraphicsOutput>(
             boot::OpenProtocolParams {
-                handle: gop_handles[0],
+                handle: *gop_handle,
                 agent: boot::image_handle(),
                 controller: None,
             },

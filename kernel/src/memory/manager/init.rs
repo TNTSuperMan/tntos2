@@ -10,8 +10,12 @@ use crate::memory::{
 
 const UEFI_PAGE_BYTES: u64 = 4096;
 
-fn into_frame(val: u64) -> usize {
-    (val as usize).div_ceil(BYTES_PER_FRAME)
+fn frame_start(val: u64) -> usize {
+    ((val as usize) / BYTES_PER_FRAME).min(MemoryManager::FRAME_COUNT)
+}
+
+fn frame_end(val: u64) -> usize {
+    ((val as usize).div_ceil(BYTES_PER_FRAME)).min(MemoryManager::FRAME_COUNT)
 }
 
 pub fn init() {
@@ -19,25 +23,32 @@ pub fn init() {
     memory_manager.range = 0..MemoryManager::FRAME_COUNT;
 
     let mut available_end = 0u64;
+    let mut covered_end = 0u64;
 
     for desc in MEMORY_MAP.entries() {
-        if available_end < desc.phys_start {
+        let Some(page_bytes) = desc.page_count.checked_mul(UEFI_PAGE_BYTES) else {
+            continue;
+        };
+        let Some(phys_end) = desc.phys_start.checked_add(page_bytes) else {
+            continue;
+        };
+        if covered_end < desc.phys_start {
             memory_manager.mark_allocated(
-                into_frame(available_end),
-                into_frame(desc.phys_start - available_end),
+                frame_start(covered_end),
+                frame_end(desc.phys_start).saturating_sub(frame_start(covered_end)),
             );
         }
-        let phys_end = desc.phys_start + desc.page_count * UEFI_PAGE_BYTES;
         if is_available(desc.ty) {
-            available_end = phys_end;
+            available_end = available_end.max(phys_end);
         } else {
             memory_manager.mark_allocated(
-                into_frame(desc.phys_start),
-                into_frame(desc.page_count * UEFI_PAGE_BYTES),
+                frame_start(desc.phys_start),
+                frame_end(phys_end).saturating_sub(frame_start(desc.phys_start)),
             );
         }
+        covered_end = covered_end.max(phys_end);
     }
-    memory_manager.range = 1..into_frame(available_end);
+    memory_manager.range = 1..frame_end(available_end);
 
     *MEMORY_MANAGER.lock() = memory_manager;
 }
