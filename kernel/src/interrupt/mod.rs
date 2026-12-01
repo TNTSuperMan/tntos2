@@ -7,9 +7,12 @@ use crate::{
     memory::KERNEL_CS,
 };
 
+pub use lock::{IrqGuard, Mutex};
+
 mod descriptor;
 mod exception;
 mod frame;
+mod lock;
 mod table;
 
 static IDT: Idt = Idt::new();

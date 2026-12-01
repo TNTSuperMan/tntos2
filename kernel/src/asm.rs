@@ -79,3 +79,10 @@ pub fn set_cr3(value: u64) {
         );
     }
 }
+
+pub fn enable_int() {
+    unsafe { core::arch::asm!("sti") }
+}
+pub fn disable_int() {
+    unsafe { core::arch::asm!("cli") }
+}
