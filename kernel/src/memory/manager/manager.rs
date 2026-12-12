@@ -6,7 +6,7 @@ pub const BYTES_PER_FRAME: usize = 4096;
 pub struct Frames(RangeInclusive<usize>);
 impl Frames {
     pub fn as_ptr(&self) -> *const u8 {
-        core::ptr::without_provenance(*self.0.start() * BYTES_PER_FRAME)
+        core::ptr::with_exposed_provenance(*self.0.start() * BYTES_PER_FRAME)
     }
     // いつか使うかも☆
     // pub fn as_slice_ptr(&self) -> *const [u8] {

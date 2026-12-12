@@ -223,7 +223,7 @@ unsafe fn copy_load_segments(elf: &[u8]) -> Result<(), &'static str> {
         unsafe {
             core::ptr::copy_nonoverlapping(
                 elf.as_ptr().add(source_offset),
-                core::ptr::without_provenance_mut(destination),
+                core::ptr::with_exposed_provenance_mut(destination),
                 file_size,
             );
         }
@@ -235,7 +235,7 @@ unsafe fn copy_load_segments(elf: &[u8]) -> Result<(), &'static str> {
             .map_err(|_| "invalid ELF segment size")?;
         unsafe {
             core::ptr::write_bytes(
-                core::ptr::without_provenance_mut::<u8>(remain_addr),
+                core::ptr::with_exposed_provenance_mut::<u8>(remain_addr),
                 0,
                 remain_bytes,
             );
