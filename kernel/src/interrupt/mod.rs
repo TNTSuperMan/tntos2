@@ -28,5 +28,5 @@ pub fn init() {
             ),
         );
     }
-    IDT.load();
+    Idt::load(&IDT);
 }

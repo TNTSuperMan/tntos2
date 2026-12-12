@@ -1,11 +1,12 @@
 use crate::interrupt::descriptor::Descriptor;
-use core::cell::UnsafeCell;
+use core::{cell::UnsafeCell, marker::PhantomPinned};
 
 // SAFETY: Idt構造体は自身への参照を返さないのでまあまあ安全だと思う
 
 #[repr(transparent)]
 pub struct Idt {
     table: UnsafeCell<[Descriptor; Idt::LEN]>,
+    _pin: PhantomPinned,
 }
 unsafe impl Sync for Idt {}
 impl Idt {
@@ -13,6 +14,7 @@ impl Idt {
     pub const fn new() -> Self {
         Idt {
             table: UnsafeCell::new([Descriptor::ZEROED; Idt::LEN]),
+            _pin: PhantomPinned,
         }
     }
     pub fn as_ptr(&self) -> *mut Descriptor {
@@ -24,7 +26,7 @@ impl Idt {
             self.as_ptr().add(index as usize).write(desc);
         }
     }
-    pub fn load(&self) {
+    pub fn load(this: &'static Self) {
         #[repr(C, packed)]
         struct Idtr {
             limit: u16,
@@ -34,7 +36,7 @@ impl Idt {
             limit: (size_of::<Self>() - 1)
                 .try_into()
                 .expect("too big idt size"),
-            offset: self.as_ptr().addr() as u64,
+            offset: this.as_ptr().addr() as u64,
         };
         unsafe { core::arch::asm!("lidt [rax]", in("rax") &idtr) }
     }

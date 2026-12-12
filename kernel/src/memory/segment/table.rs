@@ -1,10 +1,11 @@
-use core::cell::UnsafeCell;
+use core::{cell::UnsafeCell, marker::PhantomPinned};
 
 use crate::memory::segment::descriptor::SegmentDescriptor;
 
 #[repr(transparent)]
 pub struct Gdt {
     inner: UnsafeCell<[SegmentDescriptor; Gdt::LEN]>,
+    _pin: PhantomPinned,
 }
 unsafe impl Sync for Gdt {}
 impl Gdt {
@@ -12,6 +13,7 @@ impl Gdt {
     pub const fn new() -> Self {
         Self {
             inner: UnsafeCell::new([SegmentDescriptor::ZERO; Gdt::LEN]),
+            _pin: PhantomPinned,
         }
     }
     pub fn write(&self, index: usize, desc: SegmentDescriptor) {
@@ -28,7 +30,7 @@ impl Gdt {
             panic!("out of range write gdt")
         }
     }
-    pub fn load(&self) {
+    pub fn load(this: &'static Self) {
         #[repr(C, packed)]
         struct Gdtr {
             limit: u16,
@@ -36,7 +38,7 @@ impl Gdt {
         }
         let gdtr = Gdtr {
             limit: (size_of::<Gdt>() - 1).try_into().expect("too big gdt"),
-            offset: self.inner.get().addr() as u64,
+            offset: this.inner.get().addr() as u64,
         };
         unsafe { core::arch::asm!("lgdt [rax]", in("rax") &gdtr) }
     }

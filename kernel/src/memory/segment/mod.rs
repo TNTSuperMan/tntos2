@@ -19,5 +19,5 @@ pub fn init() {
         SegmentDescriptor::new(DescriptorType::ReadWrite, 0, 0, 0xFFFFF, false),
     );
 
-    GDT.load();
+    Gdt::load(&GDT);
 }
