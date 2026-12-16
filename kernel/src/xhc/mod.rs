@@ -105,7 +105,7 @@ pub fn init() {
     xhc_device.write(0x04, (command_status as u16 | 0x0006) as u32);
 
     if xhc_device.vendor_id() == 0x8086 {
-        switch_ehci_xhci(&xhc_device);
+        switch_ehci_xhci(xhc_device);
     }
 
     if let Err(error) = unsafe { control::init(xhc_mmio_base) } {

@@ -1,10 +1,7 @@
 use uefi::mem::memory_map::MemoryMap;
 
 use crate::memory::{
-    manager::{
-        MEMORY_MANAGER,
-        manager::{BYTES_PER_FRAME, MemoryManager},
-    },
+    manager::{BYTES_PER_FRAME, MEMORY_MANAGER, MemoryManager},
     uefi_mmap::{MEMORY_MAP, is_available},
 };
 

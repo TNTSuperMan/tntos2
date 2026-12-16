@@ -26,8 +26,8 @@ pub fn setup_identity_page_table() {
     for i_pdpt in 0..PAGE_DIR_COUNT {
         page_table.pdp[i_pdpt] =
             (page_table.page_directory.as_ptr().addr() + i_pdpt * P4K) as u64 | 0x003;
-        for i_pd in 0..512 {
-            page_table.page_directory[i_pdpt][i_pd] = (i_pdpt * P1G + i_pd * P2M | 0x083) as u64;
+        for (i_pd, dir) in page_table.page_directory[i_pdpt].iter_mut().enumerate() {
+            *dir = ((i_pdpt * P1G + i_pd * P2M) | 0x083) as u64;
         }
     }
     set_cr3(page_table.pml4.as_ptr().addr() as u64);

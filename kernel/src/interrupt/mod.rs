@@ -7,6 +7,7 @@ use crate::{
     memory::KERNEL_CS,
 };
 
+#[allow(unused)]
 pub use lock::{IrqGuard, Mutex};
 
 mod descriptor;

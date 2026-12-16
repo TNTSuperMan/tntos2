@@ -22,10 +22,8 @@ pub fn init(memmap: shared::MemoryMap) {
 }
 
 pub fn is_available(typ: MemoryType) -> bool {
-    match typ {
-        MemoryType::BOOT_SERVICES_CODE
-        | MemoryType::BOOT_SERVICES_DATA
-        | MemoryType::CONVENTIONAL => true,
-        _ => false,
-    }
+    matches!(
+        typ,
+        MemoryType::BOOT_SERVICES_CODE | MemoryType::BOOT_SERVICES_DATA | MemoryType::CONVENTIONAL
+    )
 }

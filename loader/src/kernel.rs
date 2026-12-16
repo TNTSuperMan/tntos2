@@ -158,7 +158,7 @@ fn calc_load_address_range(elf: &[u8]) -> Result<Range<u64>, &'static str> {
         return Err("ELF program header table is truncated");
     }
 
-    let mut range = (u64::MAX)..(u64::MIN);
+    let mut range: Option<Range<u64>> = None;
 
     for phdr in ehdr.phdrs() {
         if phdr.typ() != 1
@@ -179,14 +179,12 @@ fn calc_load_address_range(elf: &[u8]) -> Result<Range<u64>, &'static str> {
             .vaddr()
             .checked_add(phdr.memsz())
             .ok_or("invalid ELF segment range")?;
-        range.start = range.start.min(phdr.vaddr());
-        range.end = range.end.max(segment_end);
+        range = Some(range.map_or(phdr.vaddr()..segment_end, |range| {
+            range.start.min(phdr.vaddr())..range.end.max(segment_end)
+        }));
     }
 
-    if range.start > range.end {
-        return Err("ELF has no loadable segment");
-    }
-    Ok(range)
+    range.ok_or("ELF has no loadable segment")
 }
 
 unsafe fn copy_load_segments(elf: &[u8]) -> Result<(), &'static str> {
@@ -293,6 +291,6 @@ pub fn load_kernel(rootdir: &mut Directory) -> Result<shared::KernelEntryPoint, 
 
     Ok(unsafe {
         // usize → extern "sysv64" fnの変換はこれで合ってるはず
-        core::mem::transmute(entrypoint)
+        core::mem::transmute::<usize, shared::KernelEntryPoint>(entrypoint)
     })
 }

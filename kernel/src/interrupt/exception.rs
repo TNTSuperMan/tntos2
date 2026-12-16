@@ -2,6 +2,7 @@ use crate::interrupt::frame::InterruptFrame;
 
 // https://wiki.osdev.org/Exceptions
 
+#[allow(clippy::enum_variant_names)] // OSDev Wikiでの名前をパクってるので
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Exception {
     DivisionError,

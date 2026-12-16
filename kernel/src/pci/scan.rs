@@ -8,10 +8,10 @@ pub fn scan_all_bus<T>(mut f: impl FnMut(Device) -> ControlFlow<T, ()>) -> Optio
     }
 
     for func in 0..8 {
-        if Device::new(0, 0, func).vendor_id() != 0xFFFF {
-            if let Some(b) = scan_bus(&mut f, func).break_value() {
-                return Some(b);
-            }
+        if Device::new(0, 0, func).vendor_id() != 0xFFFF
+            && let Some(b) = scan_bus(&mut f, func).break_value()
+        {
+            return Some(b);
         }
     }
 

@@ -1,6 +1,6 @@
 use core::{cell::*, ops::*};
 
-/// SAFETY: tntos2は常にシングルスレッドなのでほぼ全部Sync/Sendのはず
+// SAFETY: tntos2は常にシングルスレッドなのでほぼ全部Sync/Sendのはず
 
 pub struct Once<T> {
     cell: OnceCell<T>,

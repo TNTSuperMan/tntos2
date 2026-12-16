@@ -22,11 +22,13 @@ impl Drop for IrqGuard {
     }
 }
 
+#[allow(unused)]
 pub struct Mutex<T> {
     locked: AtomicBool,
     cell: UnsafeCell<T>,
 }
 unsafe impl<T: Send> Sync for Mutex<T> {}
+#[allow(unused)]
 impl<T> Mutex<T> {
     pub const fn new(value: T) -> Self {
         Self {

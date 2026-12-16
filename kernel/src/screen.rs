@@ -16,7 +16,7 @@ impl Color {
     pub const fn from_rgb(r: u8, g: u8, b: u8) -> Color {
         Color { r, g, b }
     }
-    pub fn to_arr(&self, format: &shared::PixelFormat) -> [u8; 4] {
+    pub fn to_arr(self, format: &shared::PixelFormat) -> [u8; 4] {
         match format {
             shared::PixelFormat::Rgb => [self.r, self.g, self.b, 0],
             shared::PixelFormat::Bgr => [self.b, self.g, self.r, 0],
@@ -26,7 +26,7 @@ impl Color {
 
 pub static SCREEN: Once<Screen> = Once::new();
 
-static FONT: &'static [u8; 16 * 128] = include_bytes!("../../font.bin");
+static FONT: &[u8; 16 * 128] = include_bytes!("../../font.bin");
 
 pub unsafe fn assume_init_screen(options: shared::FrameBufferOptions) {
     let screen = unsafe { Screen::from_options(options) };
