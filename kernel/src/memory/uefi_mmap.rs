@@ -1,9 +1,8 @@
+use crate::utils::once::Once;
 use uefi::{
     boot::MemoryType,
     mem::memory_map::{MemoryMapMeta, MemoryMapRef},
 };
-
-use crate::utils::sync::Once;
 
 pub static MEMORY_MAP: Once<MemoryMapRef<'static>> = Once::new();
 

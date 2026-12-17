@@ -1,21 +1,17 @@
 use crate::{
     interrupt::{
-        descriptor::{Descriptor, DescriptorType, make_attr},
+        descriptor::{Descriptor, DescriptorType, Idt, make_attr},
         exception::get_exception_handlers,
-        table::Idt,
     },
     memory::KERNEL_CS,
 };
-
-#[allow(unused)]
-pub use lock::{IrqGuard, Mutex};
 
 mod descriptor;
 mod exception;
 mod frame;
 mod lock;
-mod table;
 mod xhci;
+pub use lock::IrqGuard;
 
 static IDT: Idt = Idt::new();
 

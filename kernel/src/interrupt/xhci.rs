@@ -1,9 +1,8 @@
-use crate::memory::KERNEL_CS;
-
 use super::{
     descriptor::{Descriptor, DescriptorType, make_attr},
     frame::InterruptFrame,
 };
+use crate::memory::KERNEL_CS;
 
 pub fn init_xhci_interrupt() {
     //todo subscribe msi

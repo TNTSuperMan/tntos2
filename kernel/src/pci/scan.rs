@@ -1,6 +1,5 @@
+use super::device::Device;
 use core::ops::ControlFlow;
-
-use crate::pci::device::Device;
 
 pub fn scan_all_bus<T>(mut f: impl FnMut(Device) -> ControlFlow<T, ()>) -> Option<T> {
     if Device::new(0, 0, 0).is_single_func() {

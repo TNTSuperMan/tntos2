@@ -1,5 +1,3 @@
-mod context;
-
 use crate::{
     asm::get_cr3,
     memory::{KERNEL_CS, KERNEL_SS},
@@ -7,6 +5,8 @@ use crate::{
     task::context::{Context, restore_context, switch_context},
 };
 use core::fmt::Write;
+
+mod context;
 
 pub type TaskFn = extern "sysv64" fn(u64, u64) -> !;
 

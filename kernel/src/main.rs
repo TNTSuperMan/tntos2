@@ -8,7 +8,6 @@ extern crate alloc;
 use crate::{
     pci::DEVICES,
     screen::{Color, SCREEN},
-    xhc::poll_xhc,
 };
 
 mod asm;
@@ -59,10 +58,10 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
 
 #[unsafe(no_mangle)]
 extern "sysv64" fn main() -> ! {
+    memory::init();
     pci::init();
     xhc::init();
     interrupt::init();
-    memory::init();
 
     let width = SCREEN.width;
     let height = SCREEN.height;
@@ -74,5 +73,4 @@ extern "sysv64" fn main() -> ! {
     }
 
     task::init_task();
-    unreachable!()
 }

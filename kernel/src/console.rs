@@ -1,6 +1,5 @@
-use core::fmt;
-
 use crate::screen::{self, SCREEN};
+use core::fmt;
 
 const CONSOLE_PADDING: u32 = 8;
 const CONSOLE_FORE: screen::Color = screen::Color::BLACK;

@@ -1,2 +1,2 @@
-pub mod sync;
-pub mod vecarr;
+pub mod mutex;
+pub mod once;

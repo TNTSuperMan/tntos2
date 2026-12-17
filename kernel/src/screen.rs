@@ -1,4 +1,4 @@
-use crate::utils::sync::Once;
+use crate::utils::once::Once;
 
 #[derive(Clone, Copy)]
 pub struct Color {

@@ -1,7 +1,7 @@
 use core::ops::{Range, RangeInclusive};
 
 mod init;
-pub(super) use init::init;
+pub use init::init;
 
 pub static MEMORY_MANAGER: spin::Mutex<MemoryManager> = spin::Mutex::new(MemoryManager::ZEROED);
 pub const BYTES_PER_FRAME: usize = 4096;

@@ -1,7 +1,5 @@
-use crate::memory::segment::{
-    descriptor::{DescriptorType, SegmentDescriptor},
-    table::Gdt,
-};
+use descriptor::{DescriptorType, SegmentDescriptor};
+use table::Gdt;
 
 mod descriptor;
 mod table;

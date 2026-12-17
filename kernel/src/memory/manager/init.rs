@@ -1,11 +1,6 @@
+use super::{BYTES_PER_FRAME, MEMORY_MANAGER, MemoryManager};
+use crate::memory::uefi_mmap::{MEMORY_MAP, is_available};
 use uefi::mem::memory_map::MemoryMap;
-
-use crate::memory::{
-    manager::{BYTES_PER_FRAME, MEMORY_MANAGER, MemoryManager},
-    uefi_mmap::{MEMORY_MAP, is_available},
-};
-
-const UEFI_PAGE_BYTES: u64 = 4096;
 
 fn frame_start(val: u64) -> usize {
     ((val as usize) / BYTES_PER_FRAME).min(MemoryManager::FRAME_COUNT)
@@ -23,7 +18,7 @@ pub fn init() {
     let mut covered_end = 0u64;
 
     for desc in MEMORY_MAP.entries() {
-        let Some(page_bytes) = desc.page_count.checked_mul(UEFI_PAGE_BYTES) else {
+        let Some(page_bytes) = desc.page_count.checked_mul(uefi::boot::PAGE_SIZE as u64) else {
             continue;
         };
         let Some(phys_end) = desc.phys_start.checked_add(page_bytes) else {

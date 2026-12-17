@@ -1,22 +1,18 @@
-mod device;
-mod scan;
-
+use crate::utils::once::Once;
 use core::ops::ControlFlow;
 
-use crate::utils::{sync::Once, vecarr::VecArr};
-
+mod device;
+mod scan;
 pub use device::Device;
-pub static DEVICES: Once<VecArr<Device, 32>> = Once::new();
+
+pub static DEVICES: Once<alloc::vec::Vec<Device>> = Once::new();
 pub fn init() {
     let devices = {
-        let mut devices = VecArr::new(|_| Device::new(0, 0, 0));
+        let mut devices = alloc::vec![];
 
-        let _ = scan::scan_all_bus(|device| {
-            if devices.push(device).is_err() {
-                ControlFlow::Break(())
-            } else {
-                ControlFlow::Continue(())
-            }
+        let _ = scan::scan_all_bus::<!>(|device| {
+            devices.push(device);
+            ControlFlow::Continue(())
         });
         devices
     };

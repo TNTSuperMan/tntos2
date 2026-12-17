@@ -1,9 +1,8 @@
-use crate::interrupt::descriptor::Descriptor;
+use super::Descriptor;
 use core::{cell::UnsafeCell, marker::PhantomPinned};
 
 // SAFETY: Idt構造体は自身への参照を返さないのでまあまあ安全だと思う
 
-#[repr(transparent)]
 pub struct Idt {
     table: UnsafeCell<[Descriptor; Idt::LEN]>,
     _pin: PhantomPinned,

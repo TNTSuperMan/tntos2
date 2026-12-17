@@ -1,3 +1,6 @@
+mod table;
+pub use table::Idt;
+
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 pub struct Descriptor {

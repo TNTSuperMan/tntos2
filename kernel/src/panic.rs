@@ -1,10 +1,9 @@
-use core::fmt::Write;
-
 use crate::{
     asm::stop,
     screen::{Color, SCREEN},
-    utils::sync::Once,
+    utils::once::Once,
 };
+use core::fmt::Write;
 
 #[panic_handler]
 fn on_panic(info: &core::panic::PanicInfo) -> ! {

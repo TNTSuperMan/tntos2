@@ -1,6 +1,5 @@
+use super::descriptor::SegmentDescriptor;
 use core::{cell::UnsafeCell, marker::PhantomPinned};
-
-use crate::memory::segment::descriptor::SegmentDescriptor;
 
 #[repr(transparent)]
 pub struct Gdt {
