@@ -7,6 +7,7 @@ use crate::{
 };
 
 mod descriptor;
+pub mod event;
 mod exception;
 mod frame;
 mod lock;

@@ -5,7 +5,6 @@ use core::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-#[allow(unused)]
 pub struct Mutex<T> {
     locked: AtomicBool,
     cell: UnsafeCell<T>,
@@ -19,7 +18,10 @@ impl<T> Mutex<T> {
             cell: UnsafeCell::new(value),
         }
     }
-    pub fn lock(&self) -> Option<MutexGuard<'_, T>> {
+    pub fn lock(&self) -> MutexGuard<'_, T> {
+        self.try_lock().expect("attempt to double lock")
+    }
+    pub fn try_lock(&self) -> Option<MutexGuard<'_, T>> {
         if self
             .locked
             .compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)

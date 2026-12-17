@@ -2,6 +2,7 @@ use crate::utils::once::Once;
 use core::ops::ControlFlow;
 
 mod device;
+pub mod msi;
 mod scan;
 pub use device::Device;
 
