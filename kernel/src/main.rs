@@ -18,6 +18,7 @@ mod memory;
 mod panic;
 mod pci;
 mod screen;
+mod task;
 mod utils;
 pub mod xhc;
 
