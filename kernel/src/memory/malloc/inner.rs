@@ -140,6 +140,7 @@ impl Malloc {
     fn grow(&mut self, layout: Layout) -> Result<(), AllocError> {
         let padded_size = layout.size() + size_of::<BlockHeader>() + layout.align();
         let pages = padded_size.div_ceil(BYTES_PER_FRAME);
+        crate::println!("malloc: grow {pages} pages");
         let frames = MEMORY_MANAGER.lock().allocate(pages).ok_or(AllocError)?;
 
         self.add_free_block(
