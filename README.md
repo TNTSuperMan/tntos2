@@ -25,7 +25,7 @@ vscodeの設定ファイルは無いです、zedの設定ファイルだけ入�
 
 ## 著作権表記とか
 - 参考書籍: ゼロからのOS自作入門
-- 参考: [uchan-nos/mikanos](https://github.com/uchan-nos/MikanOS) - Apache-2.0ライセンス
+- 参考・利用コード: [uchan-nos/mikanos](https://github.com/uchan-nos/MikanOS) - Apache-2.0ライセンス、NOTICEは[/NOTICE](/NOTICE)にあります
 - フォント: [東雲フォント](http://openlab.ring.gr.jp/efont/shinonome/) - Public Domain
 ### 利用ライブラリ
 Cargo.lock見てください
