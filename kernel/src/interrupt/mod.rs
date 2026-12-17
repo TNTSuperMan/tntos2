@@ -15,6 +15,7 @@ mod exception;
 mod frame;
 mod lock;
 mod table;
+mod xhci;
 
 static IDT: Idt = Idt::new();
 
@@ -29,5 +30,6 @@ pub fn init() {
             ),
         );
     }
+    xhci::init_xhci_interrupt();
     Idt::load(&IDT);
 }

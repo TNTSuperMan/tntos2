@@ -77,6 +77,7 @@ extern "sysv64" fn main() -> ! {
     let mut my = 0i32;
     loop {
         core::hint::spin_loop();
+        /*
         poll_xhc();
         if let Some(ev) = xhc::try_read_input() {
             match ev {
@@ -93,6 +94,6 @@ extern "sysv64" fn main() -> ! {
                     }
                 }
             }
-        }
+        }*/
     }
 }
