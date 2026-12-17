@@ -7,7 +7,7 @@ mod segment;
 pub mod uefi_mmap;
 
 pub const KERNEL_CS: u16 = 1 << 3;
-const KERNEL_SS: u16 = 2 << 3;
+pub const KERNEL_SS: u16 = 2 << 3;
 
 pub fn init() {
     segment::init();

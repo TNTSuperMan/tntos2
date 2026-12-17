@@ -71,6 +71,16 @@ pub fn set_csss(cs: u16, ss: u16) {
     }
 }
 
+pub fn get_cr3() -> u64 {
+    let mut value = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov {}, cr3",
+            out(reg) value,
+        );
+    }
+    value
+}
 pub fn set_cr3(value: u64) {
     unsafe {
         core::arch::asm!(

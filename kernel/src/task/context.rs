@@ -31,9 +31,13 @@ pub struct Context {
 
     pub fxsave_area: [u8; 512],
 }
+impl Context {
+    pub const ZERO: Context = unsafe { core::mem::zeroed() };
+}
 
 core::arch::global_asm!(
     "
+.global switch_context
 switch_context:
     mov [rsi + 0x40], rax
     mov [rsi + 0x48], rbx
@@ -43,7 +47,7 @@ switch_context:
     mov [rsi + 0x68], rsi
 
     lea rax, [rsp + 8]
-    mov [rsi + 0x70], rax  ; RSP
+    mov [rsi + 0x70], rax
     mov [rsi + 0x78], rbp
 
     mov [rsi + 0x80], r8
@@ -56,11 +60,11 @@ switch_context:
     mov [rsi + 0xb8], r15
 
     mov rax, cr3
-    mov [rsi + 0x00], rax  ; CR3
+    mov [rsi + 0x00], rax
     mov rax, [rsp]
-    mov [rsi + 0x08], rax  ; RIP
+    mov [rsi + 0x08], rax
     pushfq
-    pop qword [rsi + 0x10] ; RFLAGS
+    pop qword ptr [rsi + 0x10]
 
     mov ax, cs
     mov [rsi + 0x20], rax
@@ -72,17 +76,15 @@ switch_context:
     mov [rsi + 0x38], rdx
 
     fxsave [rsi + 0xc0]
-    ; fall through to restore_context
 
+.global restore_context
 restore_context:
-    ; iret 用のスタックフレーム
-    push qword [rdi + 0x28] ; SS
-    push qword [rdi + 0x70] ; RSP
-    push qword [rdi + 0x10] ; RFLAGS
-    push qword [rdi + 0x20] ; CS
-    push qword [rdi + 0x08] ; RIP
+    push qword ptr [rdi + 0x28]
+    push qword ptr [rdi + 0x70]
+    push qword ptr [rdi + 0x10]
+    push qword ptr [rdi + 0x20]
+    push qword ptr [rdi + 0x08]
 
-    ; コンテキストの復帰
     fxrstor [rdi + 0xc0]
 
     mov rax, [rdi + 0x00]
@@ -109,7 +111,7 @@ restore_context:
 
     mov rdi, [rdi + 0x60]
 
-    o64 iret
+    iretq
 "
 );
 
