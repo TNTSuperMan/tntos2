@@ -17,7 +17,7 @@ pub fn init(memmap: shared::MemoryMap) {
         },
     )
     .expect("corrupt memorymap received from loader");
-    Once::try_init(&MEMORY_MAP, memmap).expect("memmap already initialized");
+    Once::init(&MEMORY_MAP, memmap);
 }
 
 pub fn is_available(typ: MemoryType) -> bool {

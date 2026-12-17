@@ -18,7 +18,5 @@ pub fn init() {
         devices
     };
 
-    Once::try_init(&DEVICES, devices)
-        .map_err(|_| ())
-        .expect("pci devices already initialized")
+    Once::init(&DEVICES, devices);
 }
