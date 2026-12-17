@@ -26,6 +26,9 @@ pub mod xhc;
 struct Stack([u8; 1048576]);
 static mut KERNEL_STACK: Stack = Stack([0; 1048576]);
 
+// assert entrypoint type
+const _: shared::KernelEntryPoint = _start;
+
 #[unsafe(no_mangle)]
 extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
     let shared::KernelEntrypointOptions {
