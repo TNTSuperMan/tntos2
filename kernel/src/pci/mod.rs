@@ -8,15 +8,10 @@ pub use device::Device;
 
 pub static DEVICES: Once<alloc::vec::Vec<Device>> = Once::new();
 pub fn init() {
-    let devices = {
-        let mut devices = alloc::vec![];
-
-        let _ = scan::scan_all_bus::<!>(|device| {
-            devices.push(device);
-            ControlFlow::Continue(())
-        });
-        devices
-    };
-
-    Once::init(&DEVICES, devices);
+    let mut devices = alloc::vec![];
+    let _ = scan::scan_all_bus::<!>(|device| {
+        devices.push(device);
+        ControlFlow::Continue(())
+    });
+    Once::init(&DEVICES, devices)
 }

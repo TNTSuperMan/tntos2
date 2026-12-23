@@ -10,8 +10,8 @@ mod context;
 
 pub type TaskFn = extern "sysv64" fn(u64, u64) -> !;
 
-static mut A_CTX: Context = unsafe { core::mem::zeroed() };
-static mut B_CTX: Context = unsafe { core::mem::zeroed() };
+static mut A_CTX: Context = Context::ZERO;
+static mut B_CTX: Context = Context::ZERO;
 
 extern "sysv64" fn task_a(task_id: u64, data: u64) -> ! {
     crate::println!("task_a #{task_id} data: {data}");

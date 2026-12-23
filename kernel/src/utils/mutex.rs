@@ -4,7 +4,6 @@ use core::ops;
 pub struct Mutex<T> {
     inner: spin::Mutex<T>,
 }
-#[allow(unused)]
 impl<T> Mutex<T> {
     pub const fn new(value: T) -> Self {
         Self {
