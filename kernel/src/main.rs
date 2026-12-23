@@ -5,19 +5,14 @@
 
 extern crate alloc;
 
-use crate::{
-    memory::Stack,
-    pci::DEVICES,
-    screen::{Color, SCREEN},
-};
+use crate::{memory::Stack, pci::DEVICES};
 
 mod asm;
-mod console;
+mod graphic;
 mod interrupt;
 mod memory;
 mod panic;
 mod pci;
-mod screen;
 mod task;
 mod utils;
 pub mod xhc;
@@ -37,13 +32,11 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
     } = options.clone();
 
     unsafe {
-        screen::assume_init_screen(frame_buffer);
+        graphic::screen::init_screen(frame_buffer);
         uefi::boot::set_image_handle(image);
         uefi::table::set_system_table(table.as_ptr());
     }
     memory::uefi_mmap::init(memory_map);
-
-    SCREEN.write_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
 
     let stack_pointer = Stack::top(&raw mut KERNEL_STACK);
 
@@ -64,10 +57,12 @@ extern "sysv64" fn main() -> ! {
     xhc::init();
     interrupt::init();
 
-    let width = SCREEN.width;
-    let height = SCREEN.height;
+    let opts = &graphic::screen::OPTIONS;
 
-    println!("screen: {width}x{height} {:?}", SCREEN.pixel_format);
+    println!(
+        "screen: {}x{} {:?}",
+        opts.horizontal_resolution, opts.vertical_resolution, opts.pixel_format
+    );
 
     for device in DEVICES.as_slice().iter() {
         println!("{device:?}");

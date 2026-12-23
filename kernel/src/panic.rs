@@ -1,14 +1,23 @@
 use crate::{
     asm::stop,
-    screen::{Color, SCREEN},
+    graphic::{
+        Color, PixelWriter,
+        screen::{OPTIONS, ScreenWriter},
+    },
     utils::once::Once,
 };
 
 #[panic_handler]
 fn on_panic(info: &core::panic::PanicInfo) -> ! {
-    if let Some(screen) = Once::try_get(&SCREEN) {
-        screen.write_rect(0, 0, screen.width, screen.height, Color::BLUE);
-        screen.write_fmt(50, 50, Color::WHITE, format_args!(":(\ntntos2 {info}"));
+    if Once::try_get(&OPTIONS).is_some() {
+        ScreenWriter.write_rect(
+            0,
+            0,
+            OPTIONS.horizontal_resolution,
+            OPTIONS.vertical_resolution,
+            Color::BLUE,
+        );
+        let _ = ScreenWriter.write_fmt(50, 50, Color::WHITE, format_args!(":(\ntntos2 {info}"));
     }
 
     stop()
