@@ -1,12 +1,10 @@
-use alloc::boxed::Box;
-
 use crate::{
     asm::get_cr3,
     memory::{KERNEL_CS, KERNEL_SS, Stack},
     screen::{Color, SCREEN},
     task::context::{Context, restore_context, switch_context},
 };
-use core::fmt::Write;
+use alloc::boxed::Box;
 
 mod context;
 
@@ -20,11 +18,8 @@ extern "sysv64" fn task_a(task_id: u64, data: u64) -> ! {
     let mut count = 0u64;
     loop {
         count += 1;
-        SCREEN.draw_rect(600, 200, 100, 100, Color::WHITE);
-        SCREEN
-            .str_writer(600, 200, Color::BLACK)
-            .write_fmt(format_args!("TaskA {count}"))
-            .unwrap();
+        SCREEN.write_rect(600, 200, 100, 100, Color::WHITE);
+        SCREEN.write_fmt(600, 200, Color::BLACK, format_args!("TaskA {count}"));
         for _ in 0..100000 {
             core::hint::spin_loop();
         }
@@ -39,11 +34,8 @@ extern "sysv64" fn task_b(task_id: u64, data: u64) -> ! {
     let mut count = 0u64;
     loop {
         count += 1;
-        SCREEN.draw_rect(200, 600, 100, 100, Color::WHITE);
-        SCREEN
-            .str_writer(200, 600, Color::BLACK)
-            .write_fmt(format_args!("TaskB {count}"))
-            .unwrap();
+        SCREEN.write_rect(200, 600, 100, 100, Color::WHITE);
+        SCREEN.write_fmt(200, 600, Color::BLACK, format_args!("TaskB {count}"));
         for _ in 0..100000 {
             core::hint::spin_loop();
         }

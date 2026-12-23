@@ -1,4 +1,5 @@
 use crate::utils::once::Once;
+use core::fmt;
 
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -53,7 +54,7 @@ impl Screen {
             pixel_format: options.pixel_format,
         }
     }
-    pub fn draw_pixel(&self, x: u32, y: u32, color: Color) {
+    pub fn write_pixel(&self, x: u32, y: u32, color: Color) {
         if x >= self.width {
             return;
         }
@@ -72,24 +73,27 @@ impl Screen {
             }
         }
     }
-    pub fn draw_rect(&self, x: u32, y: u32, width: u32, height: u32, color: Color) {
+    pub fn write_rect(&self, x: u32, y: u32, width: u32, height: u32, color: Color) {
         for xi in x..(x + width) {
             for yi in y..(y + height) {
-                self.draw_pixel(xi, yi, color);
+                self.write_pixel(xi, yi, color);
             }
         }
     }
-    pub fn draw_ascii(&self, x: u32, y: u32, color: Color, c: char) {
+    pub fn write_ascii(&self, x: u32, y: u32, color: Color, c: char) {
         if c.is_ascii() {
             let idx = (c as usize) * 16;
             for (yi, line) in FONT[idx..(idx + 16)].iter().enumerate() {
                 for xi in 0..8 {
                     if *line & (0b10000000 >> xi) != 0 {
-                        self.draw_pixel(x + xi, y + (yi as u32), color);
+                        self.write_pixel(x + xi, y + (yi as u32), color);
                     }
                 }
             }
         }
+    }
+    pub fn write_fmt(&self, x: u32, y: u32, color: Color, args: fmt::Arguments<'_>) {
+        fmt::write(&mut self.str_writer(x, y, color), args).unwrap();
     }
     pub fn str_writer(&self, x: u32, y: u32, color: Color) -> ScrWriter<'_> {
         ScrWriter {
@@ -109,10 +113,10 @@ pub struct ScrWriter<'a> {
     yi: u32,
     color: Color,
 }
-impl<'a> core::fmt::Write for ScrWriter<'a> {
-    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+impl<'a> fmt::Write for ScrWriter<'a> {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
         for c in s.chars() {
-            self.screen.draw_ascii(self.xi, self.yi, self.color, c);
+            self.screen.write_ascii(self.xi, self.yi, self.color, c);
             if c == '\n' {
                 self.xi = self.x;
                 self.yi += 16;

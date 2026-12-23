@@ -22,7 +22,7 @@ impl<'lock> ConsoleLock<'lock> {
         if self.cursor.1 > SCREEN.height - CONSOLE_PADDING - 16 {
             self.cursor.1 = CONSOLE_PADDING;
         }
-        SCREEN.draw_rect(
+        SCREEN.write_rect(
             CONSOLE_PADDING,
             self.cursor.1,
             SCREEN.width - CONSOLE_PADDING * 2,
@@ -40,7 +40,7 @@ impl<'lock> fmt::Write for ConsoleLock<'lock> {
     }
     fn write_char(&mut self, c: char) -> fmt::Result {
         if !c.is_whitespace() {
-            SCREEN.draw_ascii(
+            SCREEN.write_ascii(
                 self.cursor.0,
                 self.cursor.1,
                 CONSOLE_FORE,

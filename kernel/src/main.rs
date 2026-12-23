@@ -43,7 +43,7 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
     }
     memory::uefi_mmap::init(memory_map);
 
-    SCREEN.draw_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
+    SCREEN.write_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
 
     let stack_pointer = Stack::top(&raw mut KERNEL_STACK);
 
