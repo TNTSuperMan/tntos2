@@ -6,6 +6,7 @@
 extern crate alloc;
 
 use crate::{
+    memory::Stack,
     pci::DEVICES,
     screen::{Color, SCREEN},
 };
@@ -21,10 +22,7 @@ mod task;
 mod utils;
 pub mod xhc;
 
-// mainに直接置いてるとキモいので然るべきときが来たら別の場所に移動してください
-#[repr(C, align(16))]
-struct Stack([u8; 1048576]);
-static mut KERNEL_STACK: Stack = Stack([0; 1048576]);
+static mut KERNEL_STACK: Stack<1024> = Stack::UNINIT;
 
 // assert entrypoint type
 const _: shared::KernelEntryPoint = _start;
@@ -47,7 +45,7 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
 
     SCREEN.draw_rect(0, 0, SCREEN.width, SCREEN.height, Color::WHITE);
 
-    let stack_pointer = (&raw const KERNEL_STACK).addr() + size_of::<Stack>();
+    let stack_pointer = Stack::top(&raw mut KERNEL_STACK);
 
     unsafe {
         core::arch::asm!(

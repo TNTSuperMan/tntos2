@@ -1,6 +1,8 @@
+use alloc::boxed::Box;
+
 use crate::{
     asm::get_cr3,
-    memory::{KERNEL_CS, KERNEL_SS},
+    memory::{KERNEL_CS, KERNEL_SS, Stack},
     screen::{Color, SCREEN},
     task::context::{Context, restore_context, switch_context},
 };
@@ -69,21 +71,14 @@ fn make_ctx(f: TaskFn, arg1: u64, arg2: u64, rsp: *mut u8) -> Context {
 }
 
 pub fn init_task() -> ! {
-    let mut stack_a = alloc::vec![0u128; 128];
-    let mut stack_b = alloc::vec![0u128; 128];
+    let mut stack_a: Box<Stack<4>> = unsafe { Box::new_uninit().assume_init() };
+    let mut stack_b: Box<Stack<4>> = unsafe { Box::new_uninit().assume_init() };
+
     let ctx_a = make_ctx(task_a, 0, 42, unsafe {
-        stack_a
-            .as_mut_ptr()
-            .add(stack_a.len())
-            .cast::<u8>()
-            .byte_sub(8)
+        Stack::top(Box::as_mut_ptr(&mut stack_a)).byte_sub(8)
     });
     let ctx_b = make_ctx(task_b, 1, 42, unsafe {
-        stack_b
-            .as_mut_ptr()
-            .add(stack_a.len())
-            .cast::<u8>()
-            .byte_sub(8)
+        Stack::top(Box::as_mut_ptr(&mut stack_b)).byte_sub(8)
     });
     unsafe {
         A_CTX = ctx_a;

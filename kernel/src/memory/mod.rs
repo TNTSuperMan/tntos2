@@ -4,7 +4,9 @@ mod malloc;
 pub mod manager;
 mod paging;
 mod segment;
+mod stack;
 pub mod uefi_mmap;
+pub use stack::Stack;
 
 pub const KERNEL_CS: u16 = 1 << 3;
 pub const KERNEL_SS: u16 = 2 << 3;
