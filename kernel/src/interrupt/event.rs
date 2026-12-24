@@ -5,26 +5,9 @@ use crate::{
         frame::InterruptFrame,
     },
     memory::KERNEL_CS,
+    message::{Message, psuh_msg_in_irq},
     timer::hard::on_interrupt_timer,
-    utils::mutex::Mutex,
 };
-use alloc::collections::VecDeque;
-
-pub static EVENTS_QUEUE: Mutex<VecDeque<Event>> = Mutex::new(VecDeque::new());
-
-pub fn get_or_wait_event() -> Event {
-    loop {
-        if let Some(ev) = EVENTS_QUEUE
-            .try_lock()
-            .and_then(|mut queue| queue.pop_front())
-        {
-            return ev;
-        }
-        unsafe {
-            core::arch::asm!("hlt");
-        }
-    }
-}
 
 #[derive(Clone, Debug)]
 #[repr(C)]
@@ -54,15 +37,11 @@ fn notify_end_of_interrupt() {
 }
 
 extern "x86-interrupt" fn handle_xhci(_frame: InterruptFrame) {
-    if let Some(mut queue) = EVENTS_QUEUE.try_lock_without_irqguard() {
-        queue.push_back(Event::Xhci);
-    }
+    psuh_msg_in_irq(Message::IrqEvent(Event::Xhci));
     notify_end_of_interrupt();
 }
 extern "x86-interrupt" fn handle_timer(_frame: InterruptFrame) {
     on_interrupt_timer();
-    if let Some(mut queue) = EVENTS_QUEUE.try_lock_without_irqguard() {
-        queue.push_back(Event::Timer);
-    }
+    psuh_msg_in_irq(Message::IrqEvent(Event::Timer));
     notify_end_of_interrupt();
 }

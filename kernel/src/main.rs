@@ -6,9 +6,9 @@
 extern crate alloc;
 
 use crate::{
-    graphic::{Color, PixelWriter, screen::ScreenWriter},
-    interrupt::event::{Event, get_or_wait_event},
+    interrupt::event::Event,
     memory::Stack,
+    message::{Message, pop_msg_with_wait},
     pci::DEVICES,
     timer::manager::{Timer, TimerManager},
 };
@@ -19,6 +19,7 @@ mod asm;
 mod graphic;
 mod interrupt;
 mod memory;
+mod message;
 mod panic;
 mod pci;
 mod task;
@@ -91,15 +92,17 @@ extern "sysv64" fn main() -> ! {
     manager.add(Timer::from_duration(Duration::from_secs(2), 0));
 
     loop {
-        match get_or_wait_event() {
-            Event::Xhci => {
-                xhc::poll_xhc();
-            }
-            Event::Timer => {
-                manager.handle_tick(|timer| {
-                    println!("timeout {}", timer.data());
-                });
-            }
+        match pop_msg_with_wait() {
+            Message::IrqEvent(ev) => match ev {
+                Event::Xhci => {
+                    xhc::poll_xhc();
+                }
+                Event::Timer => {
+                    manager.handle_tick(|timer| {
+                        println!("timeout {}", timer.data());
+                    });
+                }
+            },
         }
     }
 }
