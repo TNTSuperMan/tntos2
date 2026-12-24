@@ -2,6 +2,7 @@
 #![no_std]
 
 // mod blockio;
+mod acpi;
 mod file;
 mod gop;
 mod kernel;
@@ -34,6 +35,8 @@ fn main() -> Result<core::convert::Infallible, &'static str> {
     info!("volume loaded");
     */
 
+    let rsdp = acpi::get_rsdp();
+
     let memory_map = core::mem::ManuallyDrop::new(unsafe { boot::exit_boot_services(None) });
 
     let options = shared::KernelEntrypointOptions {
@@ -54,6 +57,7 @@ fn main() -> Result<core::convert::Infallible, &'static str> {
         },
         image: uefi::boot::image_handle(),
         table: uefi::table::system_table_raw().unwrap(),
+        rsdp,
     };
 
     entry(&options)

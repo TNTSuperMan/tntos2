@@ -10,6 +10,7 @@ pub struct KernelEntrypointOptions {
 
     pub image: uefi::Handle,
     pub table: core::ptr::NonNull<uefi_raw::table::system::SystemTable>,
+    pub rsdp: *const Rsdp,
 }
 impl core::fmt::Debug for KernelEntrypointOptions {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -78,4 +79,17 @@ impl<'a, T> Slice<'a, T> {
             core::slice::from_raw_parts(self.ptr, self.len)
         }
     }
+}
+
+#[repr(C, packed)]
+pub struct Rsdp {
+    pub signature: [u8; 8],
+    pub checksum: u8,
+    pub oem_id: [u8; 6],
+    pub revision: u8,
+    pub rsdt_addr: u32,
+    pub len: u32,
+    pub xsdt_addr: u64,
+    pub extended_checksum: u8,
+    pub reserved: [u8; 3],
 }

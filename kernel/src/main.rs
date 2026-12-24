@@ -8,13 +8,13 @@ extern crate alloc;
 use core::sync::atomic::Ordering;
 
 use crate::{
-    apic::TICK,
     interrupt::event::{Event, get_or_wait_event},
     memory::Stack,
     pci::DEVICES,
+    timer::TICK,
 };
 
-mod apic;
+mod acpi;
 mod asm;
 mod graphic;
 mod interrupt;
@@ -22,6 +22,7 @@ mod memory;
 mod panic;
 mod pci;
 mod task;
+mod timer;
 mod utils;
 pub mod xhc;
 
@@ -37,12 +38,14 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
         memory_map,
         image,
         table,
+        rsdp,
     } = options.clone();
 
     unsafe {
         graphic::screen::init_screen(frame_buffer);
         uefi::boot::set_image_handle(image);
         uefi::table::set_system_table(table.as_ptr());
+        acpi::init_rsdp(rsdp);
     }
     memory::uefi_mmap::init(memory_map);
 
@@ -63,7 +66,7 @@ extern "sysv64" fn main() -> ! {
     memory::init();
     pci::init();
     interrupt::init();
-    apic::init();
+    timer::init();
     xhc::init();
 
     let opts = &graphic::screen::OPTIONS;

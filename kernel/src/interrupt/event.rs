@@ -1,11 +1,11 @@
 use crate::{
-    apic::on_interrupt_timer,
     interrupt::{
         IDT,
         descriptor::{Descriptor, DescriptorType, make_attr},
         frame::InterruptFrame,
     },
     memory::KERNEL_CS,
+    timer::on_interrupt_timer,
     utils::mutex::Mutex,
 };
 use alloc::collections::VecDeque;
