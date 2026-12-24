@@ -1,28 +1,20 @@
-use crate::interrupt::event::Event;
+pub mod hard;
+pub mod manager;
+pub use hard::current_tick;
+
+// use crate::{timer::manager::TimerManager, utils::mutex::Mutex};
 use core::{
-    ptr::without_provenance_mut,
     sync::atomic::{AtomicUsize, Ordering},
     time::Duration,
 };
 
-const LVT_TIMER: *mut u32 = without_provenance_mut(0xFEE0_0320);
-const INITIAL_COUNT: *mut u32 = without_provenance_mut(0xFEE0_0380);
-const CURRENT_COUNT: *mut u32 = without_provenance_mut(0xFEE0_0390);
-const DIVICE_CONFIG: *mut u32 = without_provenance_mut(0xFEE0_03E0);
-
-static TICK: AtomicUsize = AtomicUsize::new(0);
-static TICK_PER_SEC: AtomicUsize = AtomicUsize::new(1000);
+// pub static TIMER_MANAGER: Mutex<TimerManager> = Mutex::new(TimerManager::new());
 
 pub fn init() {
-    unsafe {
-        DIVICE_CONFIG.write_volatile(0b1011); // 1:1
-        LVT_TIMER.write_volatile(0b010 << 16 | Event::Timer as u8 as u32); // not-masked, periodic
-        INITIAL_COUNT.write_volatile(0x1000000);
-    }
+    hard::init();
 }
-pub fn current_tick() -> usize {
-    TICK.load(Ordering::Acquire)
-}
+
+static TICK_PER_SEC: AtomicUsize = AtomicUsize::new(1000);
 pub fn sync_tick_per_sec(sample: Duration) -> usize {
     let start = current_tick();
     crate::acpi::busy_wait(sample);
@@ -34,6 +26,6 @@ pub fn sync_tick_per_sec(sample: Duration) -> usize {
     TICK_PER_SEC.store(tps, Ordering::Release);
     tps
 }
-pub fn on_interrupt_timer() {
-    TICK.fetch_add(1, Ordering::Release);
+pub fn duration_to_ticks(duration: Duration) -> usize {
+    (duration.as_secs_f64() * TICK_PER_SEC.load(Ordering::Acquire) as f64) as usize
 }

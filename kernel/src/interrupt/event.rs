@@ -5,7 +5,7 @@ use crate::{
         frame::InterruptFrame,
     },
     memory::KERNEL_CS,
-    timer::on_interrupt_timer,
+    timer::hard::on_interrupt_timer,
     utils::mutex::Mutex,
 };
 use alloc::collections::VecDeque;

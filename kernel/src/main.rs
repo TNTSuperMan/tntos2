@@ -10,6 +10,7 @@ use crate::{
     interrupt::event::{Event, get_or_wait_event},
     memory::Stack,
     pci::DEVICES,
+    timer::manager::{Timer, TimerManager},
 };
 use core::time::Duration;
 
@@ -84,12 +85,21 @@ extern "sysv64" fn main() -> ! {
         println!("{device:?}");
     }
 
+    let mut manager = TimerManager::new();
+    manager.add(Timer::from_duration(Duration::from_secs(10), 0));
+    manager.add(Timer::from_duration(Duration::from_secs(1), 0));
+    manager.add(Timer::from_duration(Duration::from_secs(2), 0));
+
     loop {
         match get_or_wait_event() {
             Event::Xhci => {
                 xhc::poll_xhc();
             }
-            Event::Timer => {}
+            Event::Timer => {
+                manager.handle_tick(|timer| {
+                    println!("timeout {}", timer.data());
+                });
+            }
         }
     }
 }
