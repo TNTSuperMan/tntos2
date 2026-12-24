@@ -14,7 +14,7 @@ pub fn push_msg(message: Message) -> Result<(), Message> {
         Err(message)
     }
 }
-pub fn psuh_msg_in_irq(message: Message) -> Result<(), Message> {
+pub fn push_msg_in_irq(message: Message) -> Result<(), Message> {
     if let Some(mut queue) = QUEUE.try_lock_without_irqguard() {
         queue.push_back(message);
         Ok(())

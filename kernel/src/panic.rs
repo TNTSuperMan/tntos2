@@ -17,7 +17,7 @@ fn on_panic(info: &core::panic::PanicInfo) -> ! {
             OPTIONS.vertical_resolution,
             Color::BLUE,
         );
-        let _ = ScreenWriter.write_fmt(50, 50, Color::WHITE, format_args!(":(\ntntos2 {info}"));
+        ScreenWriter.write_fmt(50, 50, Color::WHITE, format_args!(":(\ntntos2 {info}"));
     }
 
     stop()

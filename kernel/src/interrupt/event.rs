@@ -5,7 +5,7 @@ use crate::{
         frame::InterruptFrame,
     },
     memory::KERNEL_CS,
-    message::{Message, psuh_msg_in_irq},
+    message::{Message, push_msg_in_irq},
     timer::hard::on_interrupt_timer,
 };
 
@@ -37,11 +37,11 @@ fn notify_end_of_interrupt() {
 }
 
 extern "x86-interrupt" fn handle_xhci(_frame: InterruptFrame) {
-    psuh_msg_in_irq(Message::IrqEvent(Event::Xhci));
+    let _ = push_msg_in_irq(Message::IrqEvent(Event::Xhci));
     notify_end_of_interrupt();
 }
 extern "x86-interrupt" fn handle_timer(_frame: InterruptFrame) {
     on_interrupt_timer();
-    psuh_msg_in_irq(Message::IrqEvent(Event::Timer));
+    let _ = push_msg_in_irq(Message::IrqEvent(Event::Timer));
     notify_end_of_interrupt();
 }
