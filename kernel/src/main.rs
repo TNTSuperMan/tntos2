@@ -80,20 +80,9 @@ extern "sysv64" fn main() -> ! {
         println!("{device:?}");
     }
 
+    let lock = crate::interrupt::IrqGuard::new();
     loop {
-        let ev = get_or_wait_event();
-        match ev {
-            Event::Xhci => {
-                xhc::poll_xhc();
-                if let Some(ev) = xhc::try_read_input() {
-                    println!("{ev:?}");
-                } else {
-                    println!("xhci interrupt")
-                }
-            }
-            Event::Timer => {
-                println!("tick: {}", TICK.load(Ordering::Relaxed));
-            }
-        }
+        acpi::busy_wait(core::time::Duration::from_millis(100));
+        println!("100ms")
     }
 }

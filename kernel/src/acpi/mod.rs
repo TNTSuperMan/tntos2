@@ -31,7 +31,7 @@ pub fn busy_wait(duration: core::time::Duration) {
 
     let pm_timer_32 = (FADT.flags & 0b100000000) != 0;
     let start = io_in(FADT.pm_tmr_blk as u16);
-    let mut end = start + PM_TIMER_FREQ * duration.as_nanos() as u32;
+    let mut end = start + PM_TIMER_FREQ * duration.as_micros() as u32;
     if !pm_timer_32 {
         end &= 0x00FFFFFF;
     }

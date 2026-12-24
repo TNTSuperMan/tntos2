@@ -25,11 +25,11 @@ impl RsdpSendSync {
                 size_of::<shared::Rsdp>(),
             )
         };
-        let sum1: u8 = bin[..20].iter().sum();
+        let sum1 = bin[..20].iter().fold(0u8, |a, b| a.wrapping_add(*b));
         if sum1 != 0 {
             return Err("sum of 20 bytes must be 0");
         }
-        let sum2: u8 = bin[..36].iter().sum();
+        let sum2: u8 = bin[..36].iter().fold(0u8, |a, b| a.wrapping_add(*b));
         if sum2 != 0 {
             return Err("sum of 36 bytes must be 0");
         }
