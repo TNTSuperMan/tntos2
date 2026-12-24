@@ -269,7 +269,10 @@ pub unsafe fn init(mmio_base: u64) -> Result<(), &'static str> {
 }
 
 pub fn poll() {
-    if let Some(controller) = CONTROLLER.lock().as_mut() {
+    if let Some(mut controller) = CONTROLLER.try_lock() {
+        let Some(controller) = controller.as_mut() else {
+            return;
+        };
         controller.poll();
     }
 }

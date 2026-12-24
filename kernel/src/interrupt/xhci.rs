@@ -2,7 +2,7 @@ use super::{
     descriptor::{Descriptor, DescriptorType, make_attr},
     frame::InterruptFrame,
 };
-use crate::{interrupt::event::Event, memory::KERNEL_CS, xhc::XHCI_INTERRUPT_VEC};
+use crate::{memory::KERNEL_CS, xhc::XHCI_INTERRUPT_VEC};
 
 pub fn init_xhci_interrupt() {
     super::IDT.write(
@@ -16,7 +16,8 @@ pub fn init_xhci_interrupt() {
 }
 
 extern "x86-interrupt" fn handle_xhci(_frame: InterruptFrame) {
-    super::event::EVENTS_QUEUE.lock().push_back(Event::Xhci);
+    crate::println!("xHCI interrupted");
+    crate::xhc::poll_xhc();
     unsafe {
         // notify end of interrupt
         core::ptr::without_provenance_mut::<u32>(0xfee000b0).write_volatile(0)

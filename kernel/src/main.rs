@@ -54,8 +54,8 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
 extern "sysv64" fn main() -> ! {
     memory::init();
     pci::init();
-    xhc::init();
     interrupt::init();
+    xhc::init();
 
     let opts = &graphic::screen::OPTIONS;
 
@@ -68,5 +68,12 @@ extern "sysv64" fn main() -> ! {
         println!("{device:?}");
     }
 
-    task::init_task();
+    loop {
+        core::hint::spin_loop();
+        xhc::poll_xhc();
+        let ev = xhc::try_read_input();
+        if let Some(ev) = ev {
+            println!("{ev:?}");
+        }
+    }
 }

@@ -53,7 +53,13 @@ pub fn configure_msi(device: &Device, msg_addr: u32, msg_data: u32, num_vector_e
         cap_addr = next_ptr;
     }
     if msi_cap_addr != 0 {
-        configure_msi_register(device, cap_addr, msg_addr, msg_data, num_vector_exponent);
+        configure_msi_register(
+            device,
+            msi_cap_addr,
+            msg_addr,
+            msg_data,
+            num_vector_exponent,
+        );
     }
 }
 

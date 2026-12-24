@@ -94,7 +94,7 @@ pub fn init() {
     crate::pci::msi::configure_msi_fixed_destination(
         xhc_device,
         bsp_local_apic_id,
-        crate::pci::msi::TriggerMode::Level,
+        crate::pci::msi::TriggerMode::Edge,
         crate::pci::msi::DeliveryMode::Fixed,
         XHCI_INTERRUPT_VEC,
         0,

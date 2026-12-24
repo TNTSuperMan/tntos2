@@ -29,4 +29,5 @@ pub fn init() {
     }
     xhci::init_xhci_interrupt();
     Idt::load(&IDT);
+    crate::asm::enable_int();
 }

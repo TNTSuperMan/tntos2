@@ -10,6 +10,9 @@ impl<T> Mutex<T> {
             inner: spin::Mutex::new(value),
         }
     }
+    pub fn try_lock_without_irqguard(&self) -> Option<spin::MutexGuard<'_, T>> {
+        self.inner.try_lock()
+    }
     pub fn lock(&self) -> MutexGuard<'_, T> {
         self.try_lock().expect("attempt to double lock")
     }

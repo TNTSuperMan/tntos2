@@ -144,6 +144,7 @@ impl Controller {
             Self::write64(self.op, 0x30, core::ptr::addr_of!(dma.dcbaa) as u64);
 
             let runtime_interrupter = self.runtime.add(0x20);
+            Self::write32(runtime_interrupter, 0x00, 1 << 1); // IMAN.IE
             Self::write32(runtime_interrupter, 0x08, 1);
             Self::write64(
                 runtime_interrupter,
@@ -173,7 +174,7 @@ impl Controller {
 
     unsafe fn start(&mut self) -> Result<(), &'static str> {
         let command = unsafe { Self::read32(self.op, 0) };
-        unsafe { Self::write32(self.op, 0, (command & !(1 << 2)) | 1) };
+        unsafe { Self::write32(self.op, 0, command | (1 << 2) | 1) };
         for _ in 0..TIMEOUT {
             if unsafe { Self::read32(self.op, 4) } & 1 == 0 {
                 return Ok(());
@@ -780,6 +781,11 @@ impl Controller {
             if event.kind() == TRB_TYPE_TRANSFER_EVENT {
                 self.handle_transfer_event(event);
             }
+        }
+        unsafe {
+            let interrupter = self.runtime.add(0x20);
+            let iman = Self::read32(interrupter, 0);
+            Self::write32(interrupter, 0, iman | 1); // IMAN.IP
         }
     }
 

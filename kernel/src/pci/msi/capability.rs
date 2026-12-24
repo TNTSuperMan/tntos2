@@ -24,7 +24,7 @@ impl MsiCapabilityHeader {
         (self.flags1 & 0b01110000) >> 4
     }
     pub fn addr_64_capable(&self) -> bool {
-        (self.flags1 & 0b00000001) != 0
+        (self.flags1 & 0b10000000) != 0
     }
     pub fn per_vector_mask_capable(&self) -> bool {
         (self.flags2 & 0b10000000) != 0
@@ -32,9 +32,9 @@ impl MsiCapabilityHeader {
 
     pub fn set_msi_enable(&mut self, enable: bool) {
         if enable {
-            self.flags1 |= 0b10000000;
+            self.flags1 |= 0b00000001;
         } else {
-            self.flags1 &= 0b01111111;
+            self.flags1 &= 0b11111110;
         }
     }
     pub fn set_multi_msg_enable(&mut self, enable: u8) {
