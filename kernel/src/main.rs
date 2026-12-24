@@ -5,15 +5,13 @@
 
 extern crate alloc;
 
-use core::sync::atomic::Ordering;
-
 use crate::{
     graphic::{Color, PixelWriter, screen::ScreenWriter},
     interrupt::event::{Event, get_or_wait_event},
     memory::Stack,
     pci::DEVICES,
-    timer::TICK,
 };
+use core::time::Duration;
 
 mod acpi;
 mod asm;
@@ -70,6 +68,11 @@ extern "sysv64" fn main() -> ! {
     timer::init();
     xhc::init();
 
+    println!(
+        "timer: {}tick/s",
+        timer::sync_tick_per_sec(Duration::from_millis(100))
+    );
+
     let opts = &graphic::screen::OPTIONS;
 
     println!(
@@ -81,12 +84,12 @@ extern "sysv64" fn main() -> ! {
         println!("{device:?}");
     }
 
-    let lock = crate::interrupt::IrqGuard::new();
-    let mut i = 0;
     loop {
-        i += 1;
-        acpi::busy_wait(core::time::Duration::from_secs(1));
-        ScreenWriter.write_rect(500, 500, 100, 20, Color::WHITE);
-        ScreenWriter.write_fmt(500, 500, Color::BLACK, format_args!("{i}s"));
+        match get_or_wait_event() {
+            Event::Xhci => {
+                xhc::poll_xhc();
+            }
+            Event::Timer => {}
+        }
     }
 }
