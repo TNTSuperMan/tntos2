@@ -11,6 +11,7 @@ pub mod event;
 mod exception;
 mod frame;
 mod lock;
+mod timer;
 mod xhci;
 pub use lock::IrqGuard;
 
@@ -28,6 +29,7 @@ pub fn init() {
         );
     }
     xhci::init_xhci_interrupt();
+    timer::init_timer_interrupt();
     Idt::load(&IDT);
     crate::asm::enable_int();
 }

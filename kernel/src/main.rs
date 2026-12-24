@@ -5,8 +5,9 @@
 
 extern crate alloc;
 
-use crate::{memory::Stack, pci::DEVICES};
+use crate::{interrupt::event::EVENTS_QUEUE, memory::Stack, pci::DEVICES};
 
+mod apic;
 mod asm;
 mod graphic;
 mod interrupt;
@@ -55,6 +56,7 @@ extern "sysv64" fn main() -> ! {
     memory::init();
     pci::init();
     interrupt::init();
+    apic::init();
     xhc::init();
 
     let opts = &graphic::screen::OPTIONS;
@@ -74,6 +76,13 @@ extern "sysv64" fn main() -> ! {
         }
         let ev = xhc::try_read_input();
         if let Some(ev) = ev {
+            println!("{ev:?}");
+        }
+
+        if let Some(ev) = EVENTS_QUEUE
+            .try_lock()
+            .and_then(|mut queue| queue.pop_front())
+        {
             println!("{ev:?}");
         }
     }
