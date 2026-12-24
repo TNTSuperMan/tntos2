@@ -69,8 +69,9 @@ extern "sysv64" fn main() -> ! {
     }
 
     loop {
-        core::hint::spin_loop();
-        xhc::poll_xhc();
+        unsafe {
+            core::arch::asm!("hlt");
+        }
         let ev = xhc::try_read_input();
         if let Some(ev) = ev {
             println!("{ev:?}");

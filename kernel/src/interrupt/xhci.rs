@@ -16,7 +16,6 @@ pub fn init_xhci_interrupt() {
 }
 
 extern "x86-interrupt" fn handle_xhci(_frame: InterruptFrame) {
-    crate::println!("xHCI interrupted");
     crate::xhc::poll_xhc();
     unsafe {
         // notify end of interrupt
