@@ -44,21 +44,16 @@ fn configure_msi_register(
 pub fn configure_msi(device: &Device, msg_addr: u32, msg_data: u32, num_vector_exponent: u8) {
     let mut cap_addr = device.read(0x34) as u8;
     let mut msi_cap_addr = 0;
-    let mut msix_cap_addr = 0;
     while cap_addr != 0 {
         let [cap_id, next_ptr, ..] = device.read(cap_addr).to_le_bytes();
         match cap_id {
             0x05 => msi_cap_addr = cap_addr,
-            0x11 => msix_cap_addr = cap_addr,
             _ => {}
         }
         cap_addr = next_ptr;
     }
     if msi_cap_addr != 0 {
         configure_msi_register(device, cap_addr, msg_addr, msg_data, num_vector_exponent);
-    }
-    if msix_cap_addr != 0 {
-        unimplemented!()
     }
 }
 
