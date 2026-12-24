@@ -5,7 +5,14 @@
 
 extern crate alloc;
 
-use crate::{interrupt::event::EVENTS_QUEUE, memory::Stack, pci::DEVICES};
+use core::sync::atomic::Ordering;
+
+use crate::{
+    apic::TICK,
+    interrupt::event::{Event, get_or_wait_event},
+    memory::Stack,
+    pci::DEVICES,
+};
 
 mod apic;
 mod asm;
@@ -71,19 +78,19 @@ extern "sysv64" fn main() -> ! {
     }
 
     loop {
-        unsafe {
-            core::arch::asm!("hlt");
-        }
-        let ev = xhc::try_read_input();
-        if let Some(ev) = ev {
-            println!("{ev:?}");
-        }
-
-        if let Some(ev) = EVENTS_QUEUE
-            .try_lock()
-            .and_then(|mut queue| queue.pop_front())
-        {
-            println!("{ev:?}");
+        let ev = get_or_wait_event();
+        match ev {
+            Event::Xhci => {
+                xhc::poll_xhc();
+                if let Some(ev) = xhc::try_read_input() {
+                    println!("{ev:?}");
+                } else {
+                    println!("xhci interrupt")
+                }
+            }
+            Event::Timer => {
+                println!("tick: {}", TICK.load(Ordering::Relaxed));
+            }
         }
     }
 }

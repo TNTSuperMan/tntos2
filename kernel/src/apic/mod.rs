@@ -15,7 +15,7 @@ pub fn init() {
     unsafe {
         DIVICE_CONFIG.write_volatile(0b1011); // 1:1
         LVT_TIMER.write_volatile(0b010 << 16 | Event::Timer as u8 as u32); // not-masked, periodic
-        INITIAL_COUNT.write_volatile(u32::MAX);
+        INITIAL_COUNT.write_volatile(0x1000000);
     }
 }
 

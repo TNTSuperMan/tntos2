@@ -12,6 +12,20 @@ use alloc::collections::VecDeque;
 
 pub static EVENTS_QUEUE: Mutex<VecDeque<Event>> = Mutex::new(VecDeque::new());
 
+pub fn get_or_wait_event() -> Event {
+    loop {
+        if let Some(ev) = EVENTS_QUEUE
+            .try_lock()
+            .and_then(|mut queue| queue.pop_front())
+        {
+            return ev;
+        }
+        unsafe {
+            core::arch::asm!("hlt");
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 #[repr(C)]
 pub enum Event {
