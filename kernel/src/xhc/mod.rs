@@ -1,8 +1,9 @@
-use crate::pci::{DEVICES, Device};
+use crate::{
+    interrupt::event::Event,
+    pci::{DEVICES, Device},
+};
 
 mod control;
-
-pub const XHCI_INTERRUPT_VEC: u8 = 0x40;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InputEvent {
@@ -96,7 +97,7 @@ pub fn init() {
         bsp_local_apic_id,
         crate::pci::msi::TriggerMode::Edge,
         crate::pci::msi::DeliveryMode::Fixed,
-        XHCI_INTERRUPT_VEC,
+        Event::Xhci as u8,
         0,
     );
 

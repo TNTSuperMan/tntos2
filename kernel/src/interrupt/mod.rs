@@ -11,8 +11,6 @@ pub mod event;
 mod exception;
 mod frame;
 mod lock;
-mod timer;
-mod xhci;
 pub use lock::IrqGuard;
 
 static IDT: Idt = Idt::new();
@@ -28,8 +26,7 @@ pub fn init() {
             ),
         );
     }
-    xhci::init_xhci_interrupt();
-    timer::init_timer_interrupt();
+    event::init_event_handlers();
     Idt::load(&IDT);
     crate::asm::enable_int();
 }
