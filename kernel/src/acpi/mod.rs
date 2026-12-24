@@ -1,36 +1,46 @@
-use crate::utils::once::Once;
+// ここらへんヤバいです
 
-static RSDP: Once<RsdpSendSync> = Once::new();
-struct RsdpSendSync(shared::Rsdp);
-unsafe impl Send for RsdpSendSync {}
-unsafe impl Sync for RsdpSendSync {}
+use crate::{
+    acpi::{fadt::FADT, rsdp::RSDP},
+    asm::io_in,
+    utils::once::Once,
+};
 
-fn validate(rsdp: &shared::Rsdp) -> Result<(), &'static str> {
-    if &rsdp.signature != b"RSD PTR " {
-        return Err("invalid signature");
+mod fadt;
+mod header;
+mod rsdp;
+mod xsdt;
+
+pub fn init(rsdp: *const shared::Rsdp) {
+    rsdp::init_rsdp(rsdp);
+    if let Err(msg) = RSDP.validate() {
+        panic!("invalid rsdp: {msg}");
     }
-    if rsdp.revision != 2 {
-        return Err("ACPI revision must be 2");
+    let xsdt = RSDP.xsdt();
+    if let Err(msg) = xsdt.validate() {
+        panic!("invalid xsdt: {msg}");
     }
-    let bin = unsafe {
-        // SAFETY: shared::RsdpはUnsafeCellを持ちません
-        core::slice::from_raw_parts(
-            core::ptr::from_ref(rsdp).cast::<u8>(),
-            size_of::<shared::Rsdp>(),
-        )
+    let Some(fadt) = xsdt.iter().find_map(|entry| entry.try_into_fadt()) else {
+        panic!("fadt not found")
     };
-    let sum1: u8 = bin[..20].iter().sum();
-    if sum1 != 0 {
-        return Err("sum of 20 bytes must be 0");
-    }
-    let sum2: u8 = bin[..36].iter().sum();
-    if sum2 != 0 {
-        return Err("sum of 36 bytes must be 0");
-    }
-
-    Ok(())
+    Once::init(&FADT, fadt);
 }
 
-pub fn init_rsdp(rsdp: *const shared::Rsdp) {
-    Once::init(&RSDP, RsdpSendSync(unsafe { rsdp.read() }));
+pub fn busy_wait(duration: core::time::Duration) {
+    const PM_TIMER_FREQ: u32 = 0;
+
+    let pm_timer_32 = (FADT.flags & 0b100000000) != 0;
+    let start = io_in(FADT.pm_tmr_blk as u16);
+    let mut end = start + PM_TIMER_FREQ * duration.as_nanos() as u32;
+    if !pm_timer_32 {
+        end &= 0x00FFFFFF;
+    }
+    if end < start {
+        while io_in(FADT.pm_tmr_blk as u16) >= start {
+            core::hint::spin_loop();
+        }
+    }
+    while io_in(FADT.pm_tmr_blk as u16) < end {
+        core::hint::spin_loop();
+    }
 }

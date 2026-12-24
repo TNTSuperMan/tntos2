@@ -45,7 +45,7 @@ extern "sysv64" fn _start(options: &shared::KernelEntrypointOptions) -> ! {
         graphic::screen::init_screen(frame_buffer);
         uefi::boot::set_image_handle(image);
         uefi::table::set_system_table(table.as_ptr());
-        acpi::init_rsdp(rsdp);
+        acpi::init(rsdp);
     }
     memory::uefi_mmap::init(memory_map);
 
