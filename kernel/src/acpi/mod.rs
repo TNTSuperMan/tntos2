@@ -26,12 +26,11 @@ pub fn init(rsdp: *const shared::Rsdp) {
     Once::init(&FADT, fadt);
 }
 
+const PM_TIMER_FREQ: f64 = 3579545.0;
 pub fn busy_wait(duration: core::time::Duration) {
-    const PM_TIMER_FREQ: u32 = 0;
-
     let pm_timer_32 = (FADT.flags & 0b100000000) != 0;
     let start = io_in(FADT.pm_tmr_blk as u16);
-    let mut end = start + PM_TIMER_FREQ * duration.as_micros() as u32;
+    let mut end = start + (PM_TIMER_FREQ * duration.as_secs_f64()) as u32;
     if !pm_timer_32 {
         end &= 0x00FFFFFF;
     }
