@@ -20,7 +20,7 @@ pub fn init(rsdp: *const shared::Rsdp) {
     if let Err(msg) = xsdt.validate() {
         panic!("invalid xsdt: {msg}");
     }
-    let Some(fadt) = xsdt.iter().find_map(|entry| entry.try_into_fadt()) else {
+    let Some(fadt) = (0..xsdt.len()).find_map(|i| xsdt.get(i).try_into_fadt()) else {
         panic!("fadt not found")
     };
     Once::init(&FADT, fadt);

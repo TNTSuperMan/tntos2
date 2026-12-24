@@ -13,13 +13,22 @@ impl XsdtRef {
                 .and_then(|e| e.validate(b"XSDT"))
         }
     }
+    pub fn get(&self, index: usize) -> &'static DescriptionHeader {
+        unsafe {
+            core::ptr::with_exposed_provenance::<DescriptionHeader>(usize::from_le_bytes(
+                self[index],
+            ))
+            .as_ref()
+            .expect("xsdt access nonnull")
+        }
+    }
 }
 impl Deref for XsdtRef {
-    type Target = [&'static DescriptionHeader];
+    type Target = [[u8; 8]];
     /// FIXME: デンジャラス仕様となっています。勝手に参照`&'static DescriptionHeader`を錬成したりします
-    fn deref(&self) -> &[&'static DescriptionHeader] {
+    fn deref(&self) -> &[[u8; 8]] {
         let len = (unsafe { self.header.read() }.len as usize - size_of::<DescriptionHeader>())
-            / size_of::<&DescriptionHeader>();
+            / size_of::<[u8; 8]>();
         unsafe { core::slice::from_raw_parts(self.header.add(1).cast(), len) }
     }
 }
