@@ -12,13 +12,7 @@ pub trait PixelWriter {
         // TextWriteのwrite_strはエラー返さないよね
         core::fmt::Write::write_str(&mut super::TextWriter::new(self, x, y, color), text).unwrap()
     }
-    fn write_fmt(
-        &mut self,
-        x: u32,
-        y: u32,
-        color: super::Color,
-        fmt: core::fmt::Arguments<'_>,
-    ) -> core::fmt::Result {
-        core::fmt::write(&mut super::TextWriter::new(self, x, y, color), fmt)
+    fn write_fmt(&mut self, x: u32, y: u32, color: super::Color, fmt: core::fmt::Arguments<'_>) {
+        let _ = core::fmt::write(&mut super::TextWriter::new(self, x, y, color), fmt);
     }
 }
